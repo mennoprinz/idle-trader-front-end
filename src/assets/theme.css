@@ -1,3 +1,4 @@
+/* --- 1. DESIGN TOKENS --- */
 :root {
   --bg-dark: #07090e;
   --bg-card: #11141d;
@@ -9,7 +10,7 @@
   --success: #10b981;
 }
 
-/* Shared UI patterns from your original file */
+/* --- 2. GLOBAL ATOMS / UTILITIES --- */
 .section-label {
   font-size: 0.65rem;
   text-transform: uppercase;
@@ -19,10 +20,99 @@
   letter-spacing: 1px;
 }
 
-.p-track { height: 3px; background: var(--bg-dark); border-radius: 2px; overflow: hidden; }
-.p-fill { height: 100%; background: var(--accent); transition: width 0.1s linear; }
+.text-xs {
+  font-size: 0.75rem;
+}
+.text-muted {
+  color: var(--text-muted);
+}
 
-.ctrls { display: flex; gap: 8px; align-items: center; }
+/* --- 3. REUSABLE UI COMPONENTS --- */
+
+/* Form Elements */
+.input-dark {
+  background: var(--bg-dark);
+  color: white;
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.input-dark:focus {
+  border-color: var(--accent);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  transition: filter 0.1s ease;
+}
+
+.btn:active {
+  filter: brightness(0.9);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg-dark);
+}
+
+.btn-outline-danger {
+  background: transparent;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 0.65rem;
+  padding: 2px 6px;
+}
+
+.btn-outline-danger:hover {
+  background: var(--danger);
+  color: white;
+}
+
+/* Progress Bars */
+.p-track {
+  height: 3px;
+  background: var(--bg-dark);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.p-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+
+/* Progress States */
+.p-fill.returning {
+  background: var(--text-muted);
+}
+.p-fill.is-cancelling {
+  background: var(--danger);
+}
+
+/* Control Groups (Optional but helpful) */
+.ctrls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .ctrls button {
   background: var(--accent);
   border: none;
