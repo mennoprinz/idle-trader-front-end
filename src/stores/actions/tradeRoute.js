@@ -1,11 +1,25 @@
+export const CONFIG = {
+  BASE_CAPACITY: 10,
+  CAPACITY_MULTIPLIER: 2,
+  BASE_SPEED: 1,
+  SPEED_MULTIPLIER: 0,
+}
+
 export const tradeActions = {
+  getMultipliers(logisticsLevel, workerAmount) {
+    return {
+      capacity: workerAmount * (CONFIG.BASE_CAPACITY + logisticsLevel * CONFIG.CAPACITY_MULTIPLIER),
+      speed: CONFIG.BASE_SPEED + logisticsLevel * CONFIG.SPEED_MULTIPLIER,
+    }
+  },
+
   createTradeRoute(originId, destId, resourceName) {
     const origin = this.towns.find((t) => t.id === originId)
     if (!origin) return { success: false, message: 'Origin town not found.' }
 
-    // 1. Calculate Capacity centrally
+    //For now its capped at 1, maybe we can assign more workers to a trade route?
     const assignedWorkers = 1
-    const capacity = assignedWorkers * (10 + this.skills.logistics.level * 2)
+    const { capacity, speed } = this.getMultipliers(this.skills.logistics.level, assignedWorkers)
 
     // 2. Resource Validation
     const resourceData = origin.inventory[resourceName]
@@ -34,7 +48,7 @@ export const tradeActions = {
       status: 'loading',
       isCancelling: false,
       capacity,
-      speed: 1 + this.skills.logistics.level * 0.2,
+      speed: speed,
     })
 
     return { success: true }
@@ -43,7 +57,9 @@ export const tradeActions = {
   cancelTradeRoute(townId, routeId) {
     const town = this.towns.find((t) => t.id === townId)
     const route = town.tradeRoutes.find((r) => r.id === routeId)
+
     if (!route) return
+
     if (route.status === 'loading') {
       town.tradeRoutes = town.tradeRoutes.filter((r) => r.id !== routeId)
     } else {
