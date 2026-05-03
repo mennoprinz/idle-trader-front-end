@@ -26,6 +26,10 @@ onMounted(() => {
         <nav class="nav-group">
           <div class="nav-label">Empire</div>
           <router-link to="/" class="nav-link">🗺️ World View</router-link>
+          <router-link to="/shop" class="nav-link">⚖️ Global Shop</router-link>
+          <router-link to="/quests" class="nav-link">📜 Quests</router-link>
+          <router-link to="/skill-tree" class="nav-link">🌲 Skil tree</router-link>
+          <router-link to="/network" class="nav-link">🌲 Network</router-link>
         </nav>
         <nav class="nav-group" v-for="cat in ['Extraction', 'Refinement', 'Commercial']" :key="cat">
           <div class="nav-label">{{ cat }}</div>
@@ -61,7 +65,7 @@ export default {
       const map = {
         'Extraction': ['woodcutting', 'mining', 'farming'],
         'Refinement': ['milling', 'smelting'],
-        'Commercial': ['logistics', 'merchanting']
+        'Commercial': ['logistics', 'commerce']
       }
       return map[cat]
     }

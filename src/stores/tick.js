@@ -43,7 +43,7 @@ function processMarketSales(state, town) {
   if (market.workers <= 0) return;
 
   // Progress logic: Commerce level grants a 10% bonus per level
-  const commerceBonus = 1 + (state.skills.commerce.level * 0.1);
+  const commerceBonus = 10 + (state.skills.commerce.level * 0.1);
   market.progress += commerceBonus * market.workers;
 
   // Check if the "Trade Cycle" is complete
@@ -70,7 +70,7 @@ function processMarketSales(state, town) {
 
     if (totalGoldEarned > 0) {
       state.gold += totalGoldEarned;
-      state.addXp('commerce', Math.floor(totalGoldEarned / 2));
+      state.addXp('commerce', Math.floor(totalGoldEarned / 10));
     }
 
     market.progress = 0; // Reset cycle
@@ -84,36 +84,27 @@ function processTradeRoutes(state, town) {
     const route = town.tradeRoutes[i];
 
     // 1. Progress the bar based on the route's calculated speed
-    route.progress += route.speed;
+    route.progress += 10 + route.speed;
 
     if (route.progress >= 100) {
-      if (route.status === 'loading') {
-        // Finished loading, start travel
-        route.status = 'outgoing';
-        route.progress = 0;
-      }
-      else if (route.status === 'outgoing') {
-        // Arrived at destination
-        const destTown = state.towns.find(t => t.id === route.destId);
-        if (destTown) {
-          const res = route.resource;
-          // Ensure destination inventory slot exists
-          if (!destTown.inventory[res]) destTown.inventory[res] = { amount: 0, maxAmount: 100 };
+      // Arrived at destination
+      const destTown = state.towns.find(t => t.id === route.destId);
+      if (destTown) {
+        const res = route.resource;
 
-          // Deliver the capacity
-          destTown.inventory[res].amount = Math.min(
-            destTown.inventory[res].maxAmount,
-            destTown.inventory[res].amount + route.capacity
-          );
-        }
-        route.status = 'returning';
-        route.progress = 0;
+        // Deliver the capacity
+        destTown.inventory[res].amount = Math.min(
+          destTown.inventory[res].maxAmount,
+          destTown.inventory[res].amount + route.capacity
+        );
+
+        state.addXp('logistics', Math.floor(route.capacity / 2));
       }
-      else if (route.status === 'returning') {
-        // Back home: Return the worker and remove route
-        state.unassignedWorkers += 1;
-        town.tradeRoutes.splice(i, 1);
-      }
+      route.progress = 0;
+
+      // maybe put this insdie a flag? so that this is now manual but will be a upgrade.
+      state.unassignedWorkers += 1;
+      town.tradeRoutes.splice(i, 1);
     }
   }
 }

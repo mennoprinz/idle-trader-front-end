@@ -4,7 +4,7 @@
     <div class="setup-grid">
       <select v-model="config.destId">
         <option value="" disabled>Destination</option>
-        <option v-for="t in store.towns.filter(t => t.id !== town.id)" :key="t.id" :value="t.id">{{ t.name }}</option>
+        <option v-for="t in store.towns.filter(t => t.id !== town.id &&  t.owned)" :key="t.id" :value="t.id">{{ t.name }}</option>
       </select>
       <select v-model="config.resource">
         <option value="" disabled>Resource</option>
@@ -38,7 +38,7 @@ const config = reactive({ destId: '', resource: '' })
 
 const handleLaunch = () => {
 const resourceAmount = props.town.inventory[config.resource]?.amount || 0;
-  const deliverySize = 10; // Or whatever amount you want to send
+  const deliverySize = 10;
 
   if (resourceAmount >= deliverySize) {
     // 1. Subtract from local town inventory immediately

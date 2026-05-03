@@ -18,7 +18,6 @@ createTradeRoute(originId, destId, resource, workers) {
   const resourceData = origin.inventory[resource];
   const availableAmount = resourceData ? resourceData.amount : 0;
 
-  console.log(availableAmount, capacity)
   if (availableAmount < capacity) {
     console.warn(`Insufficient ${resource}. Need ${capacity}, but only have ${availableAmount}.`);
     return {
