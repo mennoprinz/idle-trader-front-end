@@ -1,37 +1,37 @@
 function processTownProduction(state, town) {
   Object.values(town.slots).forEach((productionSlot) => {
-    const { workers, input: inputKey, output: outputKey, skill } = productionSlot;
+    const { workers, input: inputKey, output: outputKey, skill } = productionSlot
 
-    if (workers <= 0) return;
+    if (workers <= 0) return
 
-    const outputInventory = town.inventory[outputKey];
+    const outputInventory = town.inventory[outputKey]
 
     // 1. Capacity Check: Don't produce if the warehouse is full
-    if (outputInventory.amount >= outputInventory.maxAmount) return;
+    if (outputInventory.amount >= outputInventory.maxAmount) return
 
-    const hasInputRequirement = !!inputKey;
+    const hasInputRequirement = !!inputKey
 
     if (hasInputRequirement) {
-      const inputInventory = town.inventory[inputKey];
+      const inputInventory = town.inventory[inputKey]
 
       // 2. Resource Check: Ensure we have enough raw materials
       // Production rate is 1:1 per worker
       if (inputInventory.amount >= workers) {
-        inputInventory.amount -= workers;
+        inputInventory.amount -= workers
 
-        const producedAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount);
-        outputInventory.amount += producedAmount;
+        const producedAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
+        outputInventory.amount += producedAmount
 
-        state.addXp(skill, workers * 1.5);
+        state.addXp(skill, workers * 1.5)
       }
     } else {
       // 3. Gathering: No input needed (e.g., Woodcutting, Mining)
-      const gatheredAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount);
-      outputInventory.amount += gatheredAmount;
+      const gatheredAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
+      outputInventory.amount += gatheredAmount
 
-      state.addXp(skill, workers * 1.0);
+      state.addXp(skill, workers * 1.0)
     }
-  });
+  })
 }
 
 /**
@@ -39,72 +39,72 @@ function processTownProduction(state, town) {
  * Fixed: Now correctly accesses town.inventory[res].amount
  */
 function processMarketSales(state, town) {
-  const { market } = town;
-  if (market.workers <= 0) return;
+  const { market } = town
+  if (market.workers <= 0) return
 
   // Progress logic: Commerce level grants a 10% bonus per level
-  const commerceBonus = 10 + (state.skills.commerce.level * 0.1);
-  market.progress += commerceBonus * market.workers;
+  const commerceBonus = 10 + state.skills.commerce.level * 0.1
+  market.progress += commerceBonus * market.workers
 
   // Check if the "Trade Cycle" is complete
   if (market.progress >= 100) {
-    let totalGoldEarned = 0;
+    let totalGoldEarned = 0
 
     Object.keys(town.inventory).forEach((resourceKey) => {
-      const resource = town.inventory[resourceKey];
-      const isSellingEnabled = market.active[resourceKey];
-      const sellThreshold = market.thresholds[resourceKey] || 0;
+      const resource = town.inventory[resourceKey]
+      const isSellingEnabled = market.active[resourceKey]
+      const sellThreshold = market.thresholds[resourceKey] || 0
 
       // Ensure item is toggled ON and we are above the "Keep" threshold
       if (isSellingEnabled && resource.amount > sellThreshold) {
-        const surplus = resource.amount - sellThreshold;
-        const maxSellCapacity = 5 * market.workers;
+        const surplus = resource.amount - sellThreshold
+        const maxSellCapacity = 5 * market.workers
 
-        const amountToSell = Math.min(surplus, maxSellCapacity);
-        const unitPrice = town.localPrices[resourceKey] || 1;
+        const amountToSell = Math.min(surplus, maxSellCapacity)
+        const unitPrice = town.localPrices[resourceKey] || 1
 
-        totalGoldEarned += amountToSell * unitPrice;
-        resource.amount -= amountToSell;
+        totalGoldEarned += amountToSell * unitPrice
+        resource.amount -= amountToSell
       }
-    });
+    })
 
     if (totalGoldEarned > 0) {
-      state.gold += totalGoldEarned;
-      state.addXp('commerce', Math.floor(totalGoldEarned / 10));
+      state.gold += totalGoldEarned
+      state.addXp('commerce', Math.floor(totalGoldEarned / 10))
     }
 
-    market.progress = 0; // Reset cycle
+    market.progress = 0 // Reset cycle
   }
 }
 
 function processTradeRoutes(state, town) {
-  if (!town.tradeRoutes) return;
+  if (!town.tradeRoutes) return
 
   for (let i = town.tradeRoutes.length - 1; i >= 0; i--) {
-    const route = town.tradeRoutes[i];
+    const route = town.tradeRoutes[i]
 
     // 1. Progress the bar based on the route's calculated speed
-    route.progress += 10 + route.speed;
+    route.progress += 10 + route.speed
 
     if (route.progress >= 100) {
       // Arrived at destination
-      const destTown = state.towns.find(t => t.id === route.destId);
+      const destTown = state.towns.find((t) => t.id === route.destId)
       if (destTown) {
-        const res = route.resource;
+        const res = route.resource
 
         // Deliver the capacity
         destTown.inventory[res].amount = Math.min(
           destTown.inventory[res].maxAmount,
-          destTown.inventory[res].amount + route.capacity
-        );
+          destTown.inventory[res].amount + route.capacity,
+        )
 
-        state.addXp('logistics', Math.floor(route.capacity / 2));
+        state.addXp('logistics', Math.floor(route.capacity / 2))
       }
-      route.progress = 0;
+      route.progress = 0
 
       // maybe put this insdie a flag? so that this is now manual but will be a upgrade.
-      state.unassignedWorkers += 1;
-      town.tradeRoutes.splice(i, 1);
+      state.unassignedWorkers += 1
+      town.tradeRoutes.splice(i, 1)
     }
   }
 }
@@ -112,10 +112,10 @@ function processTradeRoutes(state, town) {
 export function tick() {
   // Use 'this' context if this function is bound to your main store/engine
   this.towns.forEach((town) => {
-    if (!town.owned) return;
+    if (!town.owned) return
 
-    processTownProduction(this, town);
-    processMarketSales(this, town);
-    processTradeRoutes(this, town);
-  });
+    processTownProduction(this, town)
+    processMarketSales(this, town)
+    processTradeRoutes(this, town)
+  })
 }

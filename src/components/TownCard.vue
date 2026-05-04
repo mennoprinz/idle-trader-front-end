@@ -16,7 +16,11 @@
     </div>
 
     <div v-else class="locked-overlay">
-      <button class="btn-purchase" @click="store.purchaseTown(town.id)" :disabled="store.gold < town.unlockCost">
+      <button
+        class="btn-purchase"
+        @click="store.purchaseTown(town.id)"
+        :disabled="store.gold < town.unlockCost"
+      >
         Establish Trade Colony
       </button>
     </div>
@@ -35,8 +39,30 @@ const store = useGameStore()
 </script>
 
 <style scoped>
-.town-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; }
-.town-header { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 12px; }
-.btn-purchase { background: var(--accent); border: none; padding: 10px 20px; font-weight: 800; border-radius: 6px; cursor: pointer; }
-.locked-overlay { display: flex; justify-content: center; padding: 40px 0; }
+.town-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 15px;
+}
+.town-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.btn-purchase {
+  background: var(--accent);
+  border: none;
+  padding: 10px 20px;
+  font-weight: 800;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.locked-overlay {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
 </style>

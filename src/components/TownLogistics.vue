@@ -16,11 +16,7 @@
         </option>
       </select>
 
-      <button
-        class="btn btn-primary btn-launch"
-        @click="handleLaunch"
-        :disabled="!config.destId || !config.resource || store.unassignedWorkers <= 0"
-      >
+      <button class="btn btn-primary btn-launch" @click="handleTrade" :disabled="!canStartTrade">
         Launch Caravan
       </button>
     </div>
@@ -72,7 +68,11 @@ const availableResources = computed(() => {
   return Object.entries(props.town.inventory).map(([name]) => ({ name }))
 })
 
-const handleLaunch = () => {
+const canStartTrade = computed(() => {
+  return !!config.destId && !!config.resource && store.unassignedWorkers > 0
+})
+
+const handleTrade = () => {
   const result = store.createTradeRoute(props.town.id, config.destId, config.resource)
   if (result.success) {
     config.destId = ''
