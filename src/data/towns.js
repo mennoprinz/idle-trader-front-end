@@ -2,60 +2,57 @@ export const TOWNS = {
   oakhaven: {
     name: 'Oakhaven',
     unlockCost: 0,
-    // We define the logic here once
     slots: {
       forest: { output: 'wood', skill: 'woodcutting' },
       gristmill: { input: 'grain', skill: 'milling' },
-      // mine: { output: 'ore', skill: 'mining' },
-      // farm: { output: 'grain', skill: 'farming' },
     },
   },
   riverend: {
     name: 'Riverend',
     unlockCost: 1500,
     slots: {
-      farm: { input: 'grain', output: 'flour', skill: 'farming' },
-      bloomery: { input: 'ore', output: 'metal', skill: 'smelting' },
+      farm: { output: 'grain', skill: 'farming' },
+      bloomery: { input: 'ore', output: 'ignots', skill: 'smelting' },
     },
   },
-  Stonehelm: {
+  stonehelm: {
     name: 'Stonehelm',
-    unlockCost: 1500,
+    unlockCost: 2500,
     slots: {
-      mine: { input: 'grain', output: 'ore', skill: 'milling' },
-      sawmill: { input: 'ore', output: 'metal', skill: 'smelting' },
+      mine: { output: 'ore', skill: 'mining' },
+      sawmill: { input: 'wood', output: 'planks', skill: 'carpentry' },
     },
   },
-  Amberfall: {
+  amberfall: {
     name: 'Amberfall',
-    unlockCost: 1500,
+    unlockCost: 5000,
     slots: {
-      flaxfield: { input: 'grain', output: 'flour', skill: 'milling' },
-      masonry: { input: 'ore', output: 'metal', skill: 'smelting' },
+      flaxfield: { output: 'flax', skill: 'farming' },
+      masonry: { input: 'stone', output: 'bricks', skill: 'masonry' },
     },
   },
-  Ironhold: {
+  ironhold: {
     name: 'Ironhold',
-    unlockCost: 1500,
+    unlockCost: 1000,
     slots: {
-      stone_quarry: { input: 'grain', output: 'flour', skill: 'milling' },
-      loom: { input: 'ore', output: 'metal', skill: 'smelting' },
+      quarry: { output: 'stone', skill: 'mining' },
+      loom: { input: 'flax', output: 'linen', skill: 'weaving' },
     },
   },
-  Flexreach: {
+  flexreach: {
     name: 'Flexreach',
-    unlockCost: 1500,
+    unlockCost: 20000,
     slots: {
-      marsh: { input: 'grain', output: 'flour', skill: 'milling' },
-      smithy: { input: 'ore', output: 'metal', skill: 'smelting' },
+      hardwood: { output: 'hardwood', skill: 'woodcutting' },
+      smithy: { input: ['ignots', 'planks'], output: 'tools', skill: 'smelting' },
     },
   },
-  Greygully: {
+  greygully: {
     name: 'Greygully',
-    unlockCost: 1500,
+    unlockCost: 40000,
     slots: {
-      orchard: { input: 'grain', output: 'flour', skill: 'milling' },
-      tailer: { input: 'ore', output: 'metal', skill: 'smelting' },
+      orchard: { output: 'fruit', skill: 'farming' },
+      tailer: { input: 'linen', output: 'clothing', skill: 'weaving' },
     },
   },
 }
