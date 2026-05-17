@@ -10,7 +10,7 @@
 
     <div v-if="town.owned" class="town-body">
       <TownInventory :inventory="town.inventory" />
-      <TownProduction :town-id="town.id" :slots="town.slots" />
+      <TownProduction :town-id="town.id" />
       <TownMarketplace :town="town" />
       <TownLogistics :town="town" />
     </div>

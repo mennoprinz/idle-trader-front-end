@@ -1,34 +1,45 @@
 function processTownProduction(state, town) {
   Object.values(town.slots).forEach((productionSlot) => {
     const { workers, input: inputKey, output: outputKey, skill } = productionSlot
-
     if (workers <= 0) return
 
     const outputInventory = town.inventory[outputKey]
+    if (!outputInventory) return
 
     // 1. Capacity Check: Don't produce if the warehouse is full
     if (outputInventory.amount >= outputInventory.maxAmount) return
 
-    const hasInputRequirement = !!inputKey
+    // Standardize inputKey into an array so we can treat single strings and arrays identically
+    const inputs = inputKey ? (Array.isArray(inputKey) ? inputKey : [inputKey]) : []
+    const hasInputRequirement = inputs.length > 0
 
     if (hasInputRequirement) {
-      const inputInventory = town.inventory[inputKey]
+      // 2. Resource Check: Ensure we have enough of EVERY required raw material
+      const hasEnoughMaterials = inputs.every((resKey) => {
+        const inputInventory = town.inventory[resKey]
+        return inputInventory && inputInventory.amount >= workers
+      })
 
-      // 2. Resource Check: Ensure we have enough raw materials
-      // Production rate is 1:1 per worker
-      if (inputInventory.amount >= workers) {
-        inputInventory.amount -= workers
+      if (hasEnoughMaterials) {
+        // Consume 1:1 per worker for every input item in the recipe
+        inputs.forEach((resKey) => {
+          // Mutate the reactive store state via reference
+          state.towns[town.id].inventory[resKey] -= workers
+        })
 
+        // Calculate maximum amount we can fit in the storage
         const producedAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
-        outputInventory.amount += producedAmount
 
+        // Update store state
+        state.towns[town.id].inventory[outputKey] += producedAmount
         state.addXp(skill, workers * 1.5)
       }
     } else {
       // 3. Gathering: No input needed (e.g., Woodcutting, Mining)
       const gatheredAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
-      outputInventory.amount += gatheredAmount
 
+      // Update store state
+      state.towns[town.id].inventory[outputKey] += gatheredAmount
       state.addXp(skill, workers * 1.0)
     }
   })
@@ -36,7 +47,6 @@ function processTownProduction(state, town) {
 
 /**
  * Processes the marketplace progress bar and sales.
- * Fixed: Now correctly accesses town.inventory[res].amount
  */
 function processMarketSales(state, town) {
   const { market } = town
@@ -44,10 +54,12 @@ function processMarketSales(state, town) {
 
   // Progress logic: Commerce level grants a 10% bonus per level
   const commerceBonus = 10 + state.skills.commerce.level * 0.1
-  market.progress += commerceBonus * market.workers
+
+  // Mutate progress directly in store state
+  state.towns[town.id].market.progress += commerceBonus * market.workers
 
   // Check if the "Trade Cycle" is complete
-  if (market.progress >= 100) {
+  if (state.towns[town.id].market.progress >= 100) {
     let totalGoldEarned = 0
 
     Object.keys(town.inventory).forEach((resourceKey) => {
@@ -64,7 +76,9 @@ function processMarketSales(state, town) {
         const unitPrice = town.localPrices[resourceKey] || 1
 
         totalGoldEarned += amountToSell * unitPrice
-        resource.amount -= amountToSell
+
+        // Mutate store state inventory directly
+        state.towns[town.id].inventory[resourceKey] -= amountToSell
       }
     })
 
@@ -73,45 +87,58 @@ function processMarketSales(state, town) {
       state.addXp('commerce', Math.floor(totalGoldEarned / 10))
     }
 
-    market.progress = 0 // Reset cycle
+    state.towns[town.id].market.progress = 0 // Reset cycle
   }
 }
 
 function processTradeRoutes(state, town) {
-  if (!town.tradeRoutes) return
+  // Access dynamic array directly from state to safely splice
+  const playerTownState = state.towns[town.id]
+  if (!playerTownState || !playerTownState.tradeRoutes) return
 
-  for (let i = town.tradeRoutes.length - 1; i >= 0; i--) {
-    const route = town.tradeRoutes[i]
+  for (let i = playerTownState.tradeRoutes.length - 1; i >= 0; i--) {
+    const route = playerTownState.tradeRoutes[i]
 
     // 1. Progress the bar based on the route's calculated speed
-    route.progress += 10 + route.speed
+    route.progress += 10 + (route.speed || 0)
 
     if (route.progress >= 100) {
-      // Arrived at destination
-      const destTown = state.towns.find((t) => t.id === route.destId)
-      if (destTown) {
+      // Arrived at destination. state.towns is an object lookup, not an array!
+      const destTownState = state.towns[route.destId]
+
+      if (destTownState) {
         const res = route.resource
 
-        // Deliver the capacity
-        destTown.inventory[res].amount = Math.min(
-          destTown.inventory[res].maxAmount,
-          destTown.inventory[res].amount + route.capacity,
+        // Fetch static data to calculate max storage constraints
+        const destTownHydrated = state.getTown(route.destId)
+        const maxAmount = destTownHydrated.inventory[res]?.maxAmount || 100
+
+        // Ensure property exists on the save state object before editing
+        if (destTownState.inventory[res] === undefined) {
+          destTownState.inventory[res] = 0
+        }
+
+        // Deliver the capacity safely capped to max capacity limit
+        destTownState.inventory[res] = Math.min(
+          maxAmount,
+          destTownState.inventory[res] + route.capacity,
         )
 
         state.addXp('logistics', Math.floor(route.capacity / 2))
       }
+
       route.progress = 0
 
-      // maybe put this insdie a flag? so that this is now manual but will be a upgrade.
-      state.unassignedWorkers += 1
-      town.tradeRoutes.splice(i, 1)
+      // Return your worker to pool and remove route
+      state.totalWorkers += 1 // or state.unassignedWorkers += 1 depending on your worker action names
+      playerTownState.tradeRoutes.splice(i, 1)
     }
   }
 }
 
 export function tick() {
-  // Use 'this' context if this function is bound to your main store/engine
-  this.towns.forEach((town) => {
+  // Loops through hydrated list to do calculations, but updates raw state inside handlers
+  this.townList.forEach((town) => {
     if (!town.owned) return
 
     processTownProduction(this, town)

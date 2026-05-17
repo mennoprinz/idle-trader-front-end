@@ -1,4 +1,6 @@
 import { defineStore } from 'pinia'
+import { TOWNS } from '../data/towns'
+import { hydrateTown } from '../utils/gameHydrator'
 import { purchaseTown } from './actions/town'
 import { tradeActions } from './actions/tradeRoute'
 import { workerActions, workerGetters } from './actions/worker'
@@ -17,65 +19,46 @@ export const useGameStore = defineStore('state', {
       logistics: { level: 1, xp: 0 },
       merchanting: { level: 1, xp: 0 },
       commerce: { level: 1, xp: 0 },
+      carpentry: { level: 1, xp: 0 },
+      masonry: { level: 1, xp: 0 },
+      weaving: { level: 1, xp: 0 },
     },
-    towns: [
-      {
-        id: 'oakhaven',
-        name: 'Oakhaven',
+    // The state now only stores values that change during gameplay.
+    towns: {
+      oakhaven: {
         owned: true,
-        unlockCost: 0,
-        inventory: {
-          wood: { amount: 50, maxAmount: 100 },
-          ore: { amount: 50, maxAmount: 100 },
-          grain: { amount: 50, maxAmount: 100 },
-          flour: { amount: 50, maxAmount: 100 },
-          metal: { amount: 50, maxAmount: 100 },
-        },
-        slots: {
-          forest: { workers: 0, output: 'wood', skill: 'woodcutting' },
-          mine: { workers: 0, output: 'ore', skill: 'mining' },
-          farm: { workers: 0, output: 'grain', skill: 'farming' },
-        },
+        inventory: { wood: 50, grain: 50, flour: 50 },
         market: {
           workers: 0,
           progress: 0,
-          thresholds: { wood: 10, ore: 10, grain: 10, flour: 10, metal: 10 },
-          active: { wood: true, ore: true, grain: true, flour: true, metal: true },
+          thresholds: { wood: 10, grain: 10, flour: 10 },
+          active: { wood: true, grain: true, flour: true },
         },
-        localPrices: { wood: 2, ore: 4, grain: 1, flour: 6, metal: 12 },
         tradeRoutes: [],
-      },
-      {
-        id: 'riverend',
-        name: 'Riverend',
-        owned: false,
-        unlockCost: 1500,
-        inventory: {
-          wood: { amount: 0, maxAmount: 100 },
-          ore: { amount: 0, maxAmount: 100 },
-          grain: { amount: 0, maxAmount: 100 },
-          flour: { amount: 0, maxAmount: 100 },
-          metal: { amount: 0, maxAmount: 100 },
-        },
         slots: {
-          windmill: { workers: 0, input: 'grain', output: 'flour', skill: 'milling' },
-          smelter: { workers: 0, input: 'ore', output: 'metal', skill: 'smelting' },
+          forest: { workers: 0 },
+          gristmill: { workers: 0 },
         },
-        market: {
-          workers: 0,
-          progress: 0,
-          thresholds: { wood: 10, ore: 10, grain: 10, flour: 10, metal: 10 },
-          active: { wood: true, ore: true, grain: true, flour: true, metal: true },
-        },
-        buyPrices: { wood: 4, grain: 2, flour: 12, metal: 25 },
-        localPrices: { wood: 2, ore: 4, grain: 1, flour: 6, metal: 12 },
-        tradeRoutes: [],
       },
-    ],
+    },
   }),
 
   getters: {
     ...workerGetters,
+
+    // Passes each town ID through the hydrator engine to combine config + state
+    townList: (state) => {
+      return Object.keys(TOWNS).map((id) => hydrateTown(id, state))
+    },
+
+    getTown: (state) => (id) => {
+      if (!TOWNS[id]) return null
+      return hydrateTown(id, state)
+    },
+
+    ownedTowns: (state, getters) => {
+      return getters.townList.filter((town) => town.owned)
+    },
   },
 
   actions: {

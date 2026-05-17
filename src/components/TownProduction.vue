@@ -1,10 +1,12 @@
 <template>
   <div class="section-label">Production</div>
-  <div class="slots-list">
-    <div v-for="(slot, key) in slots" :key="key" class="slot-row">
+  <div v-if="town" class="slots-list">
+    <div v-for="(slot, key) in town.slots" :key="key" class="slot-row">
       <span class="slot-name">{{ key }}</span>
       <div class="ctrls">
-        <button @click="store.assignWorker(townId, key, -1)">-</button>
+        <button @click="store.assignWorker(townId, key, -1)" :disabled="slot.workers <= 0">
+          -
+        </button>
         <span class="w-count">{{ slot.workers }}</span>
         <button
           @click="store.assignWorker(townId, key, 1)"
@@ -18,10 +20,20 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useGameStore } from '@/stores/state'
 
+const props = defineProps({
+  townId: {
+    type: String,
+    required: true,
+  },
+})
+
 const store = useGameStore()
-defineProps(['townId', 'slots'])
+
+// Kept this computed so your store connections and state changes work seamlessly
+const town = computed(() => store.getTown(props.townId))
 </script>
 
 <style scoped>

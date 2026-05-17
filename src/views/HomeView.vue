@@ -1,10 +1,6 @@
 <template>
   <div class="empire-dashboard">
-    <TownCard
-      v-for="town in store.towns"
-      :key="town.id"
-      :town="town"
-    />
+    <TownCard v-for="town in store.townList" :key="town.id" :town="town" />
   </div>
 </template>
 

@@ -61,7 +61,7 @@ const store = useGameStore()
 const config = reactive({ destId: '', resource: '' })
 
 const availableTowns = computed(() => {
-  return store.towns.filter((t) => t.id !== props.town.id && t.owned)
+  return store.townList.filter((t) => t.id !== props.town.id && t.owned)
 })
 
 const availableResources = computed(() => {

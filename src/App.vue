@@ -11,7 +11,9 @@ const getXpPercent = (skill) => {
 }
 
 onMounted(() => {
-  setInterval(() => { store.tick() }, 1000)
+  setInterval(() => {
+    store.tick()
+  }, 1000)
 })
 </script>
 
@@ -39,7 +41,10 @@ onMounted(() => {
               <span class="lvl">Lv.{{ store.skills[sKey]?.level }}</span>
             </div>
             <div class="progress-track">
-              <div class="progress-fill" :style="{ width: getXpPercent(store.skills[sKey]) + '%' }"></div>
+              <div
+                class="progress-fill"
+                :style="{ width: getXpPercent(store.skills[sKey]) + '%' }"
+              ></div>
             </div>
           </div>
         </nav>
@@ -63,34 +68,117 @@ export default {
   methods: {
     getSkillsByCat(cat) {
       const map = {
-        'Extraction': ['woodcutting', 'mining', 'farming'],
-        'Refinement': ['milling', 'smelting'],
-        'Commercial': ['logistics', 'commerce']
+        Extraction: ['woodcutting', 'mining', 'farming'],
+        Refinement: ['milling', 'smelting', 'carpentry', 'masonry', 'weaving'],
+        Commercial: ['logistics', 'commerce', 'merchanting'],
       }
       return map[cat]
-    }
-  }
+    },
+  },
 }
 </script>
 
 <style>
-:root { --bg-dark: #07090e; --bg-panel: #11141d; --accent-gold: #fbbf24; --border: #262a35; }
-body { margin: 0; background: var(--bg-dark); color: #f1f5f9; font-family: sans-serif; overflow: hidden; }
-.app-layout { display: flex; height: 100vh; width: 100vw; }
-.sidebar { width: 240px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
-.brand { padding: 20px; border-bottom: 1px solid var(--border); }
-.brand h2 { margin: 0; color: var(--accent-gold); font-size: 1.1rem; }
-.nav-scroll { flex: 1; overflow-y: auto; padding: 10px 0; }
-.nav-group { margin-bottom: 20px; }
-.nav-label { padding: 0 20px; font-size: 0.6rem; color: #64748b; text-transform: uppercase; margin-bottom: 8px; }
-.nav-link { display: block; padding: 10px 20px; color: white; text-decoration: none; border-left: 3px solid transparent; }
-.nav-link.router-link-active { background: rgba(251, 191, 36, 0.05); border-left-color: var(--accent-gold); color: var(--accent-gold); }
-.skill-item { padding: 5px 20px; }
-.skill-meta { display: flex; justify-content: space-between; font-size: 0.7rem; text-transform: capitalize; }
-.lvl { color: var(--accent-gold); }
-.progress-track { height: 3px; background: #1e232e; margin-top: 4px; }
-.progress-fill { height: 100%; background: var(--accent-gold); transition: width 0.3s; }
-.main-content { flex: 1; display: flex; flex-direction: column; }
-.top-hud { height: 60px; background: var(--bg-panel); display: flex; align-items: center; padding: 0 30px; gap: 30px; border-bottom: 1px solid var(--border); }
-.viewport { flex: 1; padding: 20px; overflow-y: auto; }
+:root {
+  --bg-dark: #07090e;
+  --bg-panel: #11141d;
+  --accent-gold: #fbbf24;
+  --border: #262a35;
+}
+body {
+  margin: 0;
+  background: var(--bg-dark);
+  color: #f1f5f9;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+.app-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+.sidebar {
+  width: 240px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.brand h2 {
+  margin: 0;
+  color: var(--accent-gold);
+  font-size: 1.1rem;
+}
+.nav-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+}
+.nav-group {
+  margin-bottom: 20px;
+}
+.nav-label {
+  padding: 0 20px;
+  font-size: 0.6rem;
+  color: #64748b;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.nav-link {
+  display: block;
+  padding: 10px 20px;
+  color: white;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.nav-link.router-link-active {
+  background: rgba(251, 191, 36, 0.05);
+  border-left-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+.skill-item {
+  padding: 5px 20px;
+}
+.skill-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  text-transform: capitalize;
+}
+.lvl {
+  color: var(--accent-gold);
+}
+.progress-track {
+  height: 3px;
+  background: #1e232e;
+  margin-top: 4px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent-gold);
+  transition: width 0.3s;
+}
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.top-hud {
+  height: 60px;
+  background: var(--bg-panel);
+  display: flex;
+  align-items: center;
+  padding: 0 30px;
+  gap: 30px;
+  border-bottom: 1px solid var(--border);
+}
+.viewport {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
 </style>
