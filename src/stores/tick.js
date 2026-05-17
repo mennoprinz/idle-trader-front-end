@@ -37,6 +37,9 @@ function processTownProduction(state, town) {
     } else {
       // 3. Gathering: No input needed (e.g., Woodcutting, Mining)
       const gatheredAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
+      if (state.towns[town.id].inventory[outputKey] === undefined) {
+        state.towns[town.id].inventory[outputKey] = 0
+      }
 
       // Update store state
       state.towns[town.id].inventory[outputKey] += gatheredAmount

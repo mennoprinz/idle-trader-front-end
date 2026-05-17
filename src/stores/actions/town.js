@@ -1,7 +1,17 @@
+import { TOWNS } from '../../data/towns'
+
 export function purchaseTown(townId) {
-  const town = this.towns.find((t) => t.id === townId)
-  if (town && this.gold >= town.unlockCost) {
-    this.gold -= town.unlockCost
-    town.owned = true
+  const config = TOWNS[townId]
+  if (!config || this.towns[townId]?.owned) return
+  if (this.gold < config.unlockCost) return
+
+  this.gold -= config.unlockCost
+
+  this.towns[townId] = {
+    owned: true,
+    inventory: {},
+    market: { workers: 0, progress: 0, thresholds: {}, active: {} },
+    tradeRoutes: [],
+    slots: {},
   }
 }
