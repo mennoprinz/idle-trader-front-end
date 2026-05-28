@@ -33,8 +33,9 @@ export function hydrateTown(id, state) {
   // 2. Generate local inventory objects dynamically using the unique resource list
   const inventory = {}
   uniqueResources.forEach((resKey) => {
+    const currentAmount = playerTown?.inventory?.[resKey]?.amount ?? 0
     inventory[resKey] = {
-      amount: playerTown.inventory?.[resKey] ?? 0,
+      amount: currentAmount,
       maxAmount: config.maxStorage,
     }
   })

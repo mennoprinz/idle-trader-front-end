@@ -17,7 +17,39 @@
 </template>
 
 <script setup>
-defineProps(['inventory'])
+import { computed } from 'vue'
+import { useGameStore } from '@/stores/state'
+
+const props = defineProps({
+  townId: {
+    type: String,
+    required: true,
+  },
+})
+
+const store = useGameStore()
+
+// 1. Point directly to the raw, completely reactive state inventory object
+const rawInventory = computed(() => store.towns[props.townId]?.inventory || {})
+
+// 2. Map the keys live into the exact shape your template expects
+const inventory = computed(() => {
+  const result = {}
+  const hydratedTown = store.getTown(props.townId)
+
+  // Loop through whatever actually exists in the live state right now
+  for (const resource in rawInventory.value) {
+    const currentAmount = rawInventory.value[resource].amount
+    // Safely look up what the static maxAmount should be from the hydrator, fallback to 100
+    const maxAmount = hydratedTown?.inventory?.[resource]?.maxAmount || 100
+
+    result[resource] = {
+      amount: currentAmount,
+      maxAmount: maxAmount,
+    }
+  }
+  return result
+})
 </script>
 
 <style scoped>

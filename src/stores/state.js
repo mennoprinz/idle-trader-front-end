@@ -27,7 +27,11 @@ export const useGameStore = defineStore('state', {
     towns: {
       oakhaven: {
         owned: true,
-        inventory: { wood: 50, grain: 50, flour: 50 },
+        inventory: {
+          wood: { amount: 50 },
+          grain: { amount: 50 },
+          flour: { amount: 50 },
+        },
         market: {
           workers: 0,
           progress: 0,
@@ -62,6 +66,12 @@ export const useGameStore = defineStore('state', {
   },
 
   actions: {
+    initResourceInTown(townId, resourceName) {
+      const townState = this.towns[townId]
+      if (townState && !townState.inventory[resourceName]) {
+        townState.inventory[resourceName] = createResourceState(townId, resourceName)
+      }
+    },
     addXp(skillName, amount) {
       const skill = this.skills[skillName]
       if (!skill) return

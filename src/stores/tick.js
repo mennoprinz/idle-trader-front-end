@@ -24,25 +24,27 @@ function processTownProduction(state, town) {
         // Consume 1:1 per worker for every input item in the recipe
         inputs.forEach((resKey) => {
           // Mutate the reactive store state via reference
-          state.towns[town.id].inventory[resKey] -= workers
+          state.towns[town.id].inventory[resKey].amount -= workers
         })
 
         // Calculate maximum amount we can fit in the storage
         const producedAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
 
         // Update store state
-        state.towns[town.id].inventory[outputKey] += producedAmount
+        state.towns[town.id].inventory[outputKey].amount += producedAmount
         state.addXp(skill, workers * 1.5)
       }
     } else {
       // 3. Gathering: No input needed (e.g., Woodcutting, Mining)
       const gatheredAmount = Math.min(workers, outputInventory.maxAmount - outputInventory.amount)
+
       if (state.towns[town.id].inventory[outputKey] === undefined) {
-        state.towns[town.id].inventory[outputKey] = 0
+        //TODO: fix hardcoded maxAmount
+        state.towns[town.id].inventory[outputKey] = { amount: 0, maxAmount: 100 }
       }
 
       // Update store state
-      state.towns[town.id].inventory[outputKey] += gatheredAmount
+      state.towns[town.id].inventory[outputKey].amount += gatheredAmount
       state.addXp(skill, workers * 1.0)
     }
   })
@@ -106,26 +108,27 @@ function processTradeRoutes(state, town) {
     route.progress += 10 + (route.speed || 0)
 
     if (route.progress >= 100) {
-      // Arrived at destination. state.towns is an object lookup, not an array!
+      // Arrived at destination
       const destTownState = state.towns[route.destId]
 
       if (destTownState) {
         const res = route.resource
 
-        // Fetch static data to calculate max storage constraints
+        // Fetch dynamic data from the hydrator getter to calculate current max storage constraints
         const destTownHydrated = state.getTown(route.destId)
-        const maxAmount = destTownHydrated.inventory[res]?.maxAmount || 100
+        const maxAmount = destTownHydrated?.inventory?.[res]?.maxAmount || 100
 
-        // Ensure property exists on the save state object before editing
-        if (destTownState.inventory[res] === undefined) {
-          destTownState.inventory[res] = 0
+        // 2. Safely initialize the nested resource object structure inside the raw state if it's missing
+        if (!destTownState.inventory[res] || typeof destTownState.inventory[res] !== 'object') {
+          destTownState.inventory[res] = { amount: 0, maxAmount: maxAmount }
         }
 
-        // Deliver the capacity safely capped to max capacity limit
-        destTownState.inventory[res] = Math.min(
-          maxAmount,
-          destTownState.inventory[res] + route.capacity,
-        )
+        // 3. Extract the current raw number cleanly out of the state object
+        const resourceItem = destTownState.inventory[res]
+        const currentAmount = resourceItem.amount || 0
+
+        // 4. Update the property directly (Vue 3 tracks this safely because the structure is initialized)
+        resourceItem.amount = Math.min(maxAmount, currentAmount + route.capacity)
 
         state.addXp('logistics', Math.floor(route.capacity / 2))
       }
@@ -133,7 +136,7 @@ function processTradeRoutes(state, town) {
       route.progress = 0
 
       // Return your worker to pool and remove route
-      state.totalWorkers += 1 // or state.unassignedWorkers += 1 depending on your worker action names
+      state.totalWorkers += 1
       playerTownState.tradeRoutes.splice(i, 1)
     }
   }

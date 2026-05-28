@@ -13,8 +13,8 @@ export const tradeActions = {
     }
   },
 
-  createTradeRoute(originId, destId, resourceName) {
-    const origin = this.towns.find((t) => t.id === originId)
+  createTradeRoute(fromTownId, toTownId, resourceName) {
+    const origin = this.getTown(fromTownId)
     if (!origin) return { success: false, message: 'Origin town not found.' }
 
     //For now its capped at 1, maybe we can assign more workers to a trade route?
@@ -41,7 +41,7 @@ export const tradeActions = {
 
     origin.tradeRoutes.push({
       id: Date.now(),
-      destId,
+      destId: toTownId,
       resource: resourceName,
       workers: assignedWorkers,
       progress: 0,

@@ -2,7 +2,9 @@
   <div class="section-label">Production</div>
   <div v-if="town" class="slots-list">
     <div v-for="(slot, key) in town.slots" :key="key" class="slot-row">
-      <span class="slot-name">{{ key }}</span>
+      <span class="slot-name"
+        >{{ key }} <span v-if="slot.input"> ({{ slot.input }}) </span>
+      </span>
       <div class="ctrls">
         <button @click="store.assignWorker(townId, key, -1)" :disabled="slot.workers <= 0">
           -
