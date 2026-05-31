@@ -20,6 +20,15 @@ export const workerActions = {
     if (amount > 0 && this.unassignedWorkers > 0) playerTown.market.workers += 1
     else if (amount < 0 && playerTown.market.workers > 0) playerTown.market.workers -= 1
   },
+  toggleMarketResource(townId, resourceKey) {
+    const market = this.towns[townId].market
+    market.active[resourceKey] = !market.active[resourceKey]
+  },
+  updateMarketThreshold(townId, resourceKey, value) {
+    // Ensure it doesn't drop below 0
+    const safeValue = Math.max(0, isNaN(value) ? 0 : value)
+    this.towns[townId].market.thresholds[resourceKey] = safeValue
+  },
 }
 
 export const workerGetters = {

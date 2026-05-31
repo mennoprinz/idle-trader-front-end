@@ -70,7 +70,7 @@ function processMarketSales(state, town) {
     Object.keys(town.inventory).forEach((resourceKey) => {
       const resource = town.inventory[resourceKey]
       const isSellingEnabled = market.active[resourceKey]
-      const sellThreshold = market.thresholds[resourceKey] || 0
+      const sellThreshold = market.thresholds[resourceKey]
 
       // Ensure item is toggled ON and we are above the "Keep" threshold
       if (isSellingEnabled && resource.amount > sellThreshold) {
@@ -83,7 +83,7 @@ function processMarketSales(state, town) {
         totalGoldEarned += amountToSell * unitPrice
 
         // Mutate store state inventory directly
-        state.towns[town.id].inventory[resourceKey] -= amountToSell
+        state.towns[town.id].inventory[resourceKey].amount -= amountToSell
       }
     })
 

@@ -60,18 +60,12 @@ export const useGameStore = defineStore('state', {
       return hydrateTown(id, state)
     },
 
-    ownedTowns: (state, getters) => {
+    ownedTowns: (getters) => {
       return getters.townList.filter((town) => town.owned)
     },
   },
 
   actions: {
-    initResourceInTown(townId, resourceName) {
-      const townState = this.towns[townId]
-      if (townState && !townState.inventory[resourceName]) {
-        townState.inventory[resourceName] = createResourceState(townId, resourceName)
-      }
-    },
     addXp(skillName, amount) {
       const skill = this.skills[skillName]
       if (!skill) return

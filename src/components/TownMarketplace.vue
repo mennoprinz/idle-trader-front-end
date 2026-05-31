@@ -20,11 +20,21 @@
 
     <div class="threshold-settings">
       <div v-for="(val, resource) in town.inventory" :key="resource" class="t-row">
-        <input type="checkbox" v-model="town.market.active[resource]" />
+        <input
+          type="checkbox"
+          :checked="town.market.active[resource]"
+          @change="store.toggleMarketResource(town.id, resource)"
+        />
+
         <span class="t-name">{{ resource }}</span>
+
         <div class="t-input-wrap">
           <span>Sell ></span>
-          <input type="number" v-model.number="town.market.thresholds[resource]" />
+          <input
+            type="number"
+            :value="town.market.thresholds[resource]"
+            @input="(e) => store.updateMarketThreshold(town.id, resource, Number(e.target.value))"
+          />
         </div>
       </div>
     </div>
