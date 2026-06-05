@@ -139,6 +139,8 @@ function processTradeRoutes(state, town) {
       state.totalWorkers += 1
       playerTownState.tradeRoutes.splice(i, 1)
     }
+
+    //TODO: cancelling a route doesn't really work yet when we enable "auto" trading
   }
 }
 

@@ -55,16 +55,11 @@ export const tradeActions = {
   },
 
   cancelTradeRoute(townId, routeId) {
-    const town = this.towns.find((t) => t.id === townId)
+    const town = this.getTown(townId)
     const route = town.tradeRoutes.find((r) => r.id === routeId)
 
     if (!route) return
-
-    if (route.status === 'loading') {
-      town.tradeRoutes = town.tradeRoutes.filter((r) => r.id !== routeId)
-    } else {
-      route.isCancelling = true
-      route.status = 'returning'
-    }
+    route.isCancelling = true
+    route.status = 'returning'
   },
 }

@@ -23,7 +23,6 @@ export const useGameStore = defineStore('state', {
       masonry: { level: 1, xp: 0 },
       weaving: { level: 1, xp: 0 },
     },
-    // The state now only stores values that change during gameplay.
     towns: {
       oakhaven: {
         owned: true,
@@ -50,7 +49,6 @@ export const useGameStore = defineStore('state', {
   getters: {
     ...workerGetters,
 
-    // Passes each town ID through the hydrator engine to combine config + state
     townList: (state) => {
       return Object.keys(TOWNS).map((id) => hydrateTown(id, state))
     },
