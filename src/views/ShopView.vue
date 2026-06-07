@@ -1,97 +1,422 @@
 <template>
   <div class="shop-container">
-    <div class="shop-grid">
-      <div
-        v-for="(item, index) in upgrades"
-        :key="index"
-        class="shop-card"
-        :class="{ 'maxed': item.currentLevel >= item.maxLevel }"
-      >
-        <span class="card-badge" :class="item.rarity.toLowerCase()">
-          {{ item.rarity }}
-        </span>
+    <div v-for="(group, categoryKey) in groupedUpgrades" :key="categoryKey" class="shop-section">
+      <h2 class="section-title">{{ categoryTitles[categoryKey] }}</h2>
 
-        <div class="item-icon">{{ item.icon }}</div>
-
-        <div class="item-info">
-          <h3 class="item-name">{{ item.name }}</h3>
-          <div class="item-stats">
-            {{ item.statLabel }}: <span class="gold-text">{{ item.statValue }}</span>
-          </div>
-        </div>
-
-        <p class="item-desc">{{ item.description }}</p>
-
-        <div class="mini-progress">
-          <div
-            class="fill"
-            :style="{ width: (item.currentLevel / item.maxLevel) * 100 + '%' }"
-          ></div>
-        </div>
-
-        <button
-          @click="buyUpgrade(index)"
-          class="buy-btn"
-          :class="{ 'max': item.currentLevel >= item.maxLevel, 'disabled': !canAfford(item.price) }"
-          :disabled="item.currentLevel >= item.maxLevel"
+      <div class="shop-grid">
+        <div
+          v-for="item in group"
+          :key="item.name"
+          class="shop-card"
+          :class="{ maxed: item.currentLevel >= item.maxLevel }"
         >
-          <template v-if="item.currentLevel < item.maxLevel">
-            <span>{{ item.buttonText }}</span>
-            <span class="price">{{ formatPrice(item.price) }}G</span>
-          </template>
-          <template v-else>
-            <span>MAXED OUT</span>
-          </template>
-        </button>
+          <span class="card-badge" :class="item.rarity.toLowerCase()">
+            {{ item.rarity }}
+          </span>
+
+          <div class="item-icon">{{ item.icon }}</div>
+
+          <div class="item-info">
+            <h3 class="item-name">{{ item.name }}</h3>
+            <div class="item-stats">
+              {{ item.statLabel }}: <span class="gold-text">{{ item.statValue }}</span>
+            </div>
+          </div>
+
+          <p class="item-desc">{{ item.description }}</p>
+
+          <div class="mini-progress">
+            <div
+              class="fill"
+              :style="{ width: (item.currentLevel / item.maxLevel) * 100 + '%' }"
+            ></div>
+          </div>
+
+          <button
+            @click="buyUpgrade(item)"
+            class="buy-btn"
+            :class="{ max: item.currentLevel >= item.maxLevel, disabled: !canAfford(item.price) }"
+            :disabled="item.currentLevel >= item.maxLevel"
+          >
+            <template v-if="item.currentLevel < item.maxLevel">
+              <span>{{ item.buttonText }}</span>
+              <span class="price">{{ formatPrice(item.price) }}G</span>
+            </template>
+            <template v-else>
+              <span>MAXED OUT</span>
+            </template>
+          </button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue'
 
-// Your list of 20 upgrades
+// Section Display Titles mapping
+const categoryTitles = {
+  tools: '⚒️ Production Upgrades',
+  town: '🏘️ Town & Infrastructure',
+  mystic: '🔮 Mystic & Exploration',
+}
+
 const upgrades = ref([
-  { name: 'Reinforced Grip', icon: '⚒️', rarity: 'COMMON', statLabel: 'Power', statValue: '+1 Click', description: 'Improved tool handling for harder hits.', price: 250, currentLevel: 2, maxLevel: 5, buttonText: 'Upgrade' },
-  { name: 'Clockwork Bot', icon: '⚙️', rarity: 'UNCOMMON', statLabel: 'Auto', statValue: '1.5/sec', description: 'A small automaton that clicks for you.', price: 1200, currentLevel: 0, maxLevel: 10, buttonText: 'Hire' },
-  { name: 'Emerald Lens', icon: '💎', rarity: 'RARE', statLabel: 'Crit', statValue: '+5%', description: 'Spot weaknesses in ore for massive payouts.', price: 5500, currentLevel: 1, maxLevel: 5, buttonText: 'Research' },
-  { name: 'Steam Piston', icon: '💨', rarity: 'COMMON', statLabel: 'Speed', statValue: '+10%', description: 'Hydraulic assistance for faster actions.', price: 800, currentLevel: 3, maxLevel: 10, buttonText: 'Install' },
-  { name: 'Merchant Scales', icon: '⚖️', rarity: 'UNCOMMON', statLabel: 'Trade', statValue: '+15%', description: 'Get better prices when selling resources.', price: 3000, currentLevel: 0, maxLevel: 3, buttonText: 'Barter' },
-  { name: 'Void Echo', icon: '🔮', rarity: 'RARE', statLabel: 'Offline', statValue: '+2h', description: 'Harvest energy while the game is closed.', price: 15000, currentLevel: 0, maxLevel: 5, buttonText: 'Attune' },
-  { name: 'Leather Satchel', icon: '🎒', rarity: 'COMMON', statLabel: 'Cap', statValue: '+500', description: 'Carry more raw materials at once.', price: 400, currentLevel: 5, maxLevel: 5, buttonText: 'Expand' },
-  { name: 'Adrenaline Box', icon: '🧪', rarity: 'UNCOMMON', statLabel: 'Burst', statValue: 'x2 Gain', description: 'Temporary massive boost to all production.', price: 4500, currentLevel: 1, maxLevel: 5, buttonText: 'Brew' },
-  { name: 'Magnetic Coil', icon: '🧲', rarity: 'COMMON', statLabel: 'Range', statValue: '+2m', description: 'Pull nearby resources toward you automatically.', price: 1100, currentLevel: 2, maxLevel: 8, buttonText: 'Polarize' },
-  { name: 'Ancient Almanac', icon: '📖', rarity: 'RARE', statLabel: 'XP', statValue: '+20%', description: 'Learn from the masters of the previous age.', price: 25000, currentLevel: 0, maxLevel: 1, buttonText: 'Read' },
-  { name: 'Lead Apron', icon: '🛡️', rarity: 'COMMON', statLabel: 'Resist', statValue: '+10%', description: 'Protects against environmental hazards.', price: 900, currentLevel: 1, maxLevel: 5, buttonText: 'Equip' },
-  { name: 'Gold Magnet', icon: '✨', rarity: 'UNCOMMON', statLabel: 'Luck', statValue: '+3%', description: 'Higher chance to find gold in common rocks.', price: 7500, currentLevel: 0, maxLevel: 10, buttonText: 'Charge' },
-  { name: 'Industrial Fan', icon: '❄️', rarity: 'COMMON', statLabel: 'Heat', statValue: '-15%', description: 'Reduces machine overheating during peak use.', price: 1300, currentLevel: 2, maxLevel: 5, buttonText: 'Cool' },
-  { name: 'Spyglass', icon: '🔭', rarity: 'UNCOMMON', statLabel: 'Find', statValue: '+8%', description: 'Discover rare nodes from further away.', price: 3200, currentLevel: 4, maxLevel: 10, buttonText: 'Focus' },
-  { name: 'Heavy Boots', icon: '👢', rarity: 'COMMON', statLabel: 'Stab', statValue: '+5', description: 'Better footing leads to steadier work.', price: 600, currentLevel: 3, maxLevel: 5, buttonText: 'Buy' },
-  { name: 'Titanium Bit', icon: '⛏️', rarity: 'RARE', statLabel: 'Yield', statValue: 'x1.5', description: 'High-grade drill bit for stubborn materials.', price: 45000, currentLevel: 0, maxLevel: 3, buttonText: 'Forge' },
-  { name: 'Signal Bell', icon: '🔔', rarity: 'COMMON', statLabel: 'Comm', statValue: '+5%', description: 'Coordinate better with local workers.', price: 1500, currentLevel: 0, maxLevel: 5, buttonText: 'Hang' },
-  { name: 'Midas Polish', icon: '🧈', rarity: 'RARE', statLabel: 'Value', statValue: 'x2.0', description: 'Turns everything your tools touch to gold.', price: 100000, currentLevel: 0, maxLevel: 1, buttonText: 'Coating' },
-  { name: 'Spring Gears', icon: '➰', rarity: 'UNCOMMON', statLabel: 'CD', statValue: '-1s', description: 'Reduces the cooldown between manual actions.', price: 8000, currentLevel: 1, maxLevel: 10, buttonText: 'Tighten' },
-  { name: 'The Singularity', icon: '🌌', rarity: 'LEGENDARY', statLabel: 'All', statValue: '∞', description: 'The final upgrade. Reality begins to collapse.', price: 1000000, currentLevel: 0, maxLevel: 1, buttonText: 'Transcend' }
-]);
+  // ── Production Upgrades (tools) ──
+  {
+    id: 'sharpAxes',
+    name: 'Sharp Axes',
+    category: 'tools',
+    icon: '🪓',
+    rarity: 'COMMON',
+    statLabel: 'Yield',
+    statValue: '+1 Wood',
+    description: 'Well-maintained axes yield more wood per worker swing.',
+    price: 150,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Sharpen',
+    effect: { type: 'gatheringBonus', params: { resource: 'wood' }, perLevel: 1 },
+  },
+  {
+    id: 'waterWheel',
+    name: 'Water Wheel',
+    category: 'tools',
+    icon: '💧',
+    rarity: 'COMMON',
+    statLabel: 'Save',
+    statValue: '-1 Grain',
+    description: 'Flowing water powers the mill more efficiently.',
+    price: 300,
+    currentLevel: 0,
+    maxLevel: 3,
+    buttonText: 'Install',
+    effect: { type: 'inputReduction', params: { slot: 'gristmill' }, perLevel: 1 },
+  },
+  {
+    id: 'ironPickaxes',
+    name: 'Iron Pickaxes',
+    category: 'tools',
+    icon: '⛏️',
+    rarity: 'COMMON',
+    statLabel: 'Yield',
+    statValue: '+1 Ore',
+    description: 'Stronger picks unearth more ore with each swing.',
+    price: 400,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Forge',
+    effect: { type: 'gatheringBonus', params: { resource: 'ore' }, perLevel: 1 },
+  },
+  {
+    id: 'hydraulicPress',
+    name: 'Hydraulic Press',
+    category: 'tools',
+    icon: '💨',
+    rarity: 'UNCOMMON',
+    statLabel: 'Craft',
+    statValue: '+10%',
+    description: 'Pressurized machinery boosts all crafting output.',
+    price: 1500,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Install',
+    effect: { type: 'craftingMultiplier', perLevel: 0.1 },
+  },
+  {
+    id: 'assemblyLine',
+    name: 'Assembly Line',
+    category: 'tools',
+    icon: '⚙️',
+    rarity: 'UNCOMMON',
+    statLabel: 'Gather',
+    statValue: '+10%',
+    description: 'Streamlined workflows increase all gathering output.',
+    price: 2500,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Build',
+    effect: { type: 'gatheringMultiplier', perLevel: 0.1 },
+  },
+  {
+    id: 'blastFurnace',
+    name: 'Blast Furnace',
+    category: 'tools',
+    icon: '🔥',
+    rarity: 'RARE',
+    statLabel: 'Save',
+    statValue: '-1 Ore',
+    description: 'Extreme heat makes smelting more efficient.',
+    price: 5000,
+    currentLevel: 0,
+    maxLevel: 3,
+    buttonText: 'Upgrade',
+    effect: { type: 'inputReduction', params: { slot: 'bloomery' }, perLevel: 1 },
+  },
+  {
+    id: 'precisionTools',
+    name: 'Precision Tools',
+    category: 'tools',
+    icon: '🔧',
+    rarity: 'RARE',
+    statLabel: 'Save',
+    statValue: '-1 Input',
+    description: 'Fine-crafted tools reduce waste in advanced crafting.',
+    price: 15000,
+    currentLevel: 0,
+    maxLevel: 3,
+    buttonText: 'Equip',
+    effect: { type: 'inputReduction', params: { slot: 'smithy' }, perLevel: 1 },
+  },
 
-const userGold = ref(5000);
+  // ── Town & Infrastructure (town) ──
+  {
+    id: 'reinforcedCart',
+    name: 'Reinforced Cart',
+    category: 'town',
+    icon: '🛒',
+    rarity: 'COMMON',
+    statLabel: 'Cap',
+    statValue: '+3',
+    description: 'Sturdier carts carry more goods between towns.',
+    price: 200,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Build',
+    effect: { type: 'tradeCapacityBonus', perLevel: 3 },
+  },
+  {
+    id: 'merchantScales',
+    name: 'Merchant Scales',
+    category: 'town',
+    icon: '⚖️',
+    rarity: 'UNCOMMON',
+    statLabel: 'Price',
+    statValue: '+10%',
+    description: 'Fairer scales fetch better prices at market.',
+    price: 800,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Barter',
+    effect: { type: 'marketPriceMultiplier', perLevel: 0.1 },
+  },
+  {
+    id: 'expandedWarehouse',
+    name: 'Expanded Warehouse',
+    category: 'town',
+    icon: '🏗️',
+    rarity: 'COMMON',
+    statLabel: 'Cap',
+    statValue: '+50',
+    description: 'More space means less waste from overflowing storage.',
+    price: 500,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Expand',
+    effect: { type: 'storageBonus', perLevel: 50 },
+  },
+  {
+    id: 'cobblestoneRoads',
+    name: 'Cobblestone Roads',
+    category: 'town',
+    icon: '🛤️',
+    rarity: 'COMMON',
+    statLabel: 'Speed',
+    statValue: '+2/tick',
+    description: 'Paved roads speed up trade between settlements.',
+    price: 600,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Pave',
+    effect: { type: 'tradeSpeedBonus', perLevel: 2 },
+  },
+  {
+    id: 'marketSquare',
+    name: 'Market Square',
+    category: 'town',
+    icon: '🏪',
+    rarity: 'UNCOMMON',
+    statLabel: 'Sell',
+    statValue: '+3/worker',
+    description: 'A bustling market square moves more goods per cycle.',
+    price: 2000,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Build',
+    effect: { type: 'marketSellCapacity', perLevel: 3 },
+  },
+  {
+    id: 'townCharter',
+    name: 'Town Charter',
+    category: 'town',
+    icon: '📜',
+    rarity: 'RARE',
+    statLabel: 'Cost',
+    statValue: '-12%',
+    description: 'Official charters reduce the cost of expansion.',
+    price: 6000,
+    currentLevel: 0,
+    maxLevel: 3,
+    buttonText: 'Sign',
+    effect: { type: 'townCostDiscount', perLevel: 0.12 },
+  },
+  {
+    id: 'guildHall',
+    name: 'Guild Hall',
+    category: 'town',
+    icon: '🏛️',
+    rarity: 'RARE',
+    statLabel: 'Workers',
+    statValue: '+2',
+    description: 'A guild hall attracts skilled workers to your cause.',
+    price: 12000,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Found',
+    effect: { type: 'workerBonus', perLevel: 2 },
+  },
 
-const buyUpgrade = (index) => {
-  const item = upgrades.value[index];
+  // ── Mystic & Exploration (mystic) ──
+  {
+    id: 'ancientScrolls',
+    name: 'Ancient Scrolls',
+    category: 'mystic',
+    icon: '📖',
+    rarity: 'COMMON',
+    statLabel: 'XP',
+    statValue: '+10%',
+    description: 'Forgotten knowledge speeds up all learning.',
+    price: 400,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Study',
+    effect: { type: 'xpMultiplier', perLevel: 0.1 },
+  },
+  {
+    id: 'luckyCharm',
+    name: 'Lucky Charm',
+    category: 'mystic',
+    icon: '🍀',
+    rarity: 'UNCOMMON',
+    statLabel: 'Proc',
+    statValue: '+4%',
+    description: 'A charm that sometimes doubles gathered resources.',
+    price: 1500,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Enchant',
+    effect: { type: 'doubleGatherChance', perLevel: 0.04 },
+  },
+  {
+    id: 'observantEye',
+    name: 'Observant Eye',
+    category: 'mystic',
+    icon: '👁️',
+    rarity: 'UNCOMMON',
+    statLabel: 'Trade',
+    statValue: '+10%',
+    description: 'Keen observation improves market timing.',
+    price: 3000,
+    currentLevel: 0,
+    maxLevel: 5,
+    buttonText: 'Focus',
+    effect: { type: 'commerceProgressBonus', perLevel: 0.1 },
+  },
+  {
+    id: 'apprenticeContract',
+    name: 'Apprentice Contract',
+    category: 'mystic',
+    icon: '📝',
+    rarity: 'RARE',
+    statLabel: 'XP Need',
+    statValue: '-8%',
+    description: 'Apprentices lighten the XP load for veterans.',
+    price: 8000,
+    currentLevel: 0,
+    maxLevel: 3,
+    buttonText: 'Train',
+    effect: { type: 'xpRequirementReduction', perLevel: 0.08 },
+  },
+  {
+    id: 'timeCrystal',
+    name: 'Time Crystal',
+    category: 'mystic',
+    icon: '⏳',
+    rarity: 'RARE',
+    statLabel: 'Proc',
+    statValue: '+5%',
+    description: 'Crystallized time yields bonus production cycles.',
+    price: 20000,
+    currentLevel: 0,
+    maxLevel: 3,
+    buttonText: 'Activate',
+    effect: { type: 'bonusProductionChance', perLevel: 0.05 },
+  },
+  {
+    id: 'singularity',
+    name: 'The Singularity',
+    category: 'mystic',
+    icon: '🌌',
+    rarity: 'LEGENDARY',
+    statLabel: 'All',
+    statValue: 'x3',
+    description: 'The final upgrade. Reality begins to collapse.',
+    price: 1000000,
+    currentLevel: 0,
+    maxLevel: 1,
+    buttonText: 'Transcend',
+    effect: { type: 'allOutputMultiplier', perLevel: 3 },
+  },
+])
+
+const userGold = ref(1500)
+
+// Computed property to sort items by category
+const groupedUpgrades = computed(() => {
+  const groups = { tools: [], town: [], mystic: [] }
+  upgrades.value.forEach((item) => {
+    if (groups[item.category]) {
+      groups[item.category].push(item)
+    }
+  })
+  return groups
+})
+
+// Refactored to take the object directly instead of index
+const buyUpgrade = (item) => {
   if (userGold.value >= item.price && item.currentLevel < item.maxLevel) {
-    userGold.value -= item.price;
-    item.currentLevel++;
-    item.price = Math.floor(item.price * 1.5); // Optional: Increase price for next level
+    userGold.value -= item.price
+    item.currentLevel++
+    item.price = Math.floor(item.price * 1.5)
   }
-};
+}
 
-const canAfford = (price) => userGold.value >= price;
-const formatPrice = (p) => p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p;
+const canAfford = (price) => userGold.value >= price
+const formatPrice = (p) => (p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p)
 </script>
 
 <style scoped>
-/* I used the exact CSS classes you provided */
+.shop-container {
+  padding: 20px;
+}
+
+/* Style for individual categories layout */
+.shop-section {
+  margin-bottom: 45px;
+}
+
+.section-title {
+  font-family: sans-serif;
+  font-size: 1.3rem;
+  color: #fbbf24;
+  border-bottom: 2px solid #2e3440;
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
 .shop-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -99,8 +424,8 @@ const formatPrice = (p) => p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p;
 }
 
 .shop-card {
-  background: #1a1f2c; /* var(--bg-panel) fallback */
-  border: 1px solid #2e3440; /* var(--border) fallback */
+  background: #1a1f2c;
+  border: 1px solid #2e3440;
   padding: 20px;
   position: relative;
   display: flex;
@@ -115,7 +440,7 @@ const formatPrice = (p) => p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p;
 }
 
 .shop-card.maxed {
-  border-color: #fbbf24; /* var(--accent-gold) */
+  border-color: #fbbf24;
   background: rgba(251, 191, 36, 0.02);
 }
 
@@ -134,6 +459,11 @@ const formatPrice = (p) => p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p;
 .card-badge.rare {
   color: #a855f7;
   border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.card-badge.legendary {
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
 }
 
 .item-icon {
@@ -165,7 +495,10 @@ const formatPrice = (p) => p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p;
   color: #64748b;
 }
 
-.gold-text { color: #fbbf24; font-weight: bold; }
+.gold-text {
+  color: #fbbf24;
+  font-weight: bold;
+}
 
 .mini-progress {
   height: 4px;
