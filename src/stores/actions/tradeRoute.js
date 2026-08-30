@@ -35,8 +35,8 @@ export const tradeActions = {
       return { success: false, message: 'No workers available!' }
     }
 
-    // 4. Execution (Atomic updates)
-    resourceData.amount -= capacity
+    // 4. Execution
+    this.towns[fromTownId].inventory[resourceName].amount -= capacity
     this.unassignedWorkers -= assignedWorkers // Logic for the worker cost
 
     origin.tradeRoutes.push({

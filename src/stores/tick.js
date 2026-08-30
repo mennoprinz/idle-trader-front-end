@@ -127,7 +127,7 @@ function processTradeRoutes(state, town) {
         const resourceItem = destTownState.inventory[res]
         const currentAmount = resourceItem.amount || 0
 
-        // 4. Update the property directly (Vue 3 tracks this safely because the structure is initialized)
+        // 4. Update the property directly
         resourceItem.amount = Math.min(maxAmount, currentAmount + route.capacity)
 
         state.addXp('logistics', Math.floor(route.capacity / 2))
@@ -136,7 +136,7 @@ function processTradeRoutes(state, town) {
       route.progress = 0
 
       // Return your worker to pool and remove route
-      state.totalWorkers += 1
+      state.unassignedWorkers += 1
       playerTownState.tradeRoutes.splice(i, 1)
     }
 
