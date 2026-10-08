@@ -5,6 +5,7 @@ import { purchaseTown } from './actions/town'
 import { tradeActions } from './actions/tradeRoute'
 import { workerActions, workerGetters } from './actions/worker'
 import { tick } from './tick'
+import { GAME_CONFIG } from '@/config/game'
 
 export const useGameStore = defineStore('state', {
   state: () => ({
@@ -27,9 +28,9 @@ export const useGameStore = defineStore('state', {
       oakhaven: {
         owned: true,
         inventory: {
-          wood: { amount: 50 },
-          grain: { amount: 50 },
-          flour: { amount: 50 },
+          wood: { amount: GAME_CONFIG.TOWNS.INITIAL_INVENTORY_AMOUNT },
+          grain: { amount: GAME_CONFIG.TOWNS.INITIAL_INVENTORY_AMOUNT },
+          flour: { amount: GAME_CONFIG.TOWNS.INITIAL_INVENTORY_AMOUNT },
         },
         market: {
           workers: 0,

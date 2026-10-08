@@ -1,3 +1,5 @@
+import { GAME_CONFIG } from '@/config/game'
+
 function processTownProduction(state, town) {
   Object.values(town.slots).forEach((productionSlot) => {
     const { workers, input: inputKey, output: outputKey, skill } = productionSlot
@@ -32,7 +34,7 @@ function processTownProduction(state, town) {
 
         // Update store state
         state.towns[town.id].inventory[outputKey].amount += producedAmount
-        state.addXp(skill, workers * 1.5)
+        state.addXp(skill, workers * GAME_CONFIG.XP.CURVE_MULTIPLIER)
       }
     } else {
       // 3. Gathering: No input needed (e.g., Woodcutting, Mining)
@@ -45,7 +47,7 @@ function processTownProduction(state, town) {
 
       // Update store state
       state.towns[town.id].inventory[outputKey].amount += gatheredAmount
-      state.addXp(skill, workers * 1.0)
+      state.addXp(skill, workers * GAME_CONFIG.XP.CURVE_MULTIPLIER)
     }
   })
 }
@@ -58,7 +60,9 @@ function processMarketSales(state, town) {
   if (market.workers <= 0) return
 
   // Progress logic: Commerce level grants a 10% bonus per level
-  const commerceBonus = 10 + state.skills.commerce.level * 0.1
+  const commerceBonus =
+    GAME_CONFIG.COMMERCE.BASE_AMOUNT +
+    state.skills.commerce.level * GAME_CONFIG.COMMERCE.LEVEL_PERCENTAGE_INCREASE
 
   // Mutate progress directly in store state
   state.towns[town.id].market.progress += commerceBonus * market.workers
@@ -75,7 +79,7 @@ function processMarketSales(state, town) {
       // Ensure item is toggled ON and we are above the "Keep" threshold
       if (isSellingEnabled && resource.amount > sellThreshold) {
         const surplus = resource.amount - sellThreshold
-        const maxSellCapacity = 5 * market.workers
+        const maxSellCapacity = GAME_CONFIG.COMMERCE.SELL_CAPACITY * market.workers
 
         const amountToSell = Math.min(surplus, maxSellCapacity)
         const unitPrice = town.localPrices[resourceKey] || 1
@@ -89,7 +93,7 @@ function processMarketSales(state, town) {
 
     if (totalGoldEarned > 0) {
       state.gold += totalGoldEarned
-      state.addXp('commerce', Math.floor(totalGoldEarned / 10))
+      state.addXp('commerce', Math.floor(totalGoldEarned / GAME_CONFIG.COMMERCE.XP_DIVISION))
     }
 
     state.towns[town.id].market.progress = 0 // Reset cycle
@@ -105,7 +109,7 @@ function processTradeRoutes(state, town) {
     const route = playerTownState.tradeRoutes[i]
 
     // 1. Progress the bar based on the route's calculated speed
-    route.progress += 10 + (route.speed || 0)
+    route.progress += GAME_CONFIG.LOGISTICS.BASE_AMOUNT + (route.speed || 0)
 
     if (route.progress >= 100) {
       // Arrived at destination
@@ -130,7 +134,7 @@ function processTradeRoutes(state, town) {
         // 4. Update the property directly
         resourceItem.amount = Math.min(maxAmount, currentAmount + route.capacity)
 
-        state.addXp('logistics', Math.floor(route.capacity / 2))
+        state.addXp('logistics', Math.floor(route.capacity / GAME_CONFIG.LOGISTICS.XP_DIVISION))
       }
 
       route.progress = 0

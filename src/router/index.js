@@ -12,22 +12,22 @@ const router = createRouter({
     {
       path: '/shop',
       name: 'shop',
-      component: () => import('../views/ShopView.vue'), // Point this to the Shop file we made
+      component: () => import('../views/ShopView.vue'),
     },
     {
       path: '/quests',
       name: 'quests',
-      component: () => import('../views/QuestView.vue'), // Point this to the Shop file we made
+      component: () => import('../views/QuestView.vue'),
     },
     {
       path: '/skill-tree',
       name: 'skilltree',
-      component: () => import('../views/SkillTreeView.vue'), // Point this to the Shop file we made
+      component: () => import('../views/SkillTreeView.vue'),
     },
     {
       path: '/network',
       name: 'network',
-      component: () => import('../views/Network.vue'), // Point this to the Shop file we made
+      component: () => import('../views/Network.vue'),
     },
   ],
 })

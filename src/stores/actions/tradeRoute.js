@@ -1,15 +1,15 @@
-export const CONFIG = {
-  BASE_CAPACITY: 10,
-  CAPACITY_MULTIPLIER: 2,
-  BASE_SPEED: 1,
-  SPEED_MULTIPLIER: 0,
-}
+import { GAME_CONFIG } from '@/config/game'
 
 export const tradeActions = {
   getMultipliers(logisticsLevel, workerAmount) {
     return {
-      capacity: workerAmount * (CONFIG.BASE_CAPACITY + logisticsLevel * CONFIG.CAPACITY_MULTIPLIER),
-      speed: CONFIG.BASE_SPEED + logisticsLevel * CONFIG.SPEED_MULTIPLIER,
+      capacity:
+        workerAmount *
+        (GAME_CONFIG.TRADE_ROUTES.BASE_CAPACITY +
+          logisticsLevel * GAME_CONFIG.TRADE_ROUTES.CAPACITY_MULTIPLIER),
+      speed:
+        GAME_CONFIG.TRADE_ROUTES.BASE_SPEED +
+        logisticsLevel * GAME_CONFIG.TRADE_ROUTES.SPEED_MULTIPLIER,
     }
   },
 
