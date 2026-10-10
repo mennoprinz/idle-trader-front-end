@@ -1,7 +1,5 @@
 import { defineStore } from 'pinia'
-import { TOWNS } from '../data/towns'
-import { hydrateTown } from '../utils/gameHydrator'
-import { purchaseTown } from './actions/town'
+import { townActions, townGetters } from './actions/town'
 import { tradeActions } from './actions/tradeRoute'
 import { workerActions, workerGetters } from './actions/worker'
 import { tick } from './tick'
@@ -49,19 +47,7 @@ export const useGameStore = defineStore('state', {
 
   getters: {
     ...workerGetters,
-
-    townList: (state) => {
-      return Object.keys(TOWNS).map((id) => hydrateTown(id, state))
-    },
-
-    getTown: (state) => (id) => {
-      if (!TOWNS[id]) return null
-      return hydrateTown(id, state)
-    },
-
-    ownedTowns: (getters) => {
-      return getters.townList.filter((town) => town.owned)
-    },
+    ...townGetters,
   },
 
   actions: {
@@ -77,7 +63,7 @@ export const useGameStore = defineStore('state', {
     },
     ...tradeActions,
     ...workerActions,
-    purchaseTown,
+    ...townActions,
     tick,
   },
 })

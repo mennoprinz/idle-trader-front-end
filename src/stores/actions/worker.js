@@ -1,3 +1,4 @@
+// -- SETTERS --
 export const workerActions = {
   assignWorker(townId, slotKey, amount) {
     const playerTown = this.towns[townId]
@@ -31,6 +32,7 @@ export const workerActions = {
   },
 }
 
+// -- GETTERS --
 export const workerGetters = {
   unassignedWorkers(state) {
     let assigned = 0
