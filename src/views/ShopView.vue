@@ -28,19 +28,22 @@
           <div class="mini-progress">
             <div
               class="fill"
-              :style="{ width: (item.currentLevel / item.maxLevel) * 100 + '%' }"
+              :style="{ width: ((item.currentLevel ?? 0) / item.maxLevel) * 100 + '%' }"
             ></div>
           </div>
 
           <button
             @click="buyUpgrade(item)"
             class="buy-btn"
-            :class="{ max: item.currentLevel >= item.maxLevel, disabled: !canAfford(item.price) }"
-            :disabled="item.currentLevel >= item.maxLevel"
+            :class="{
+              max: (item.currentLevel ?? 0) >= item.maxLevel,
+              disabled: !canAfford(getPrice(item)),
+            }"
+            :disabled="item.currentLevel ?? 0 >= item.maxLevel"
           >
-            <template v-if="item.currentLevel < item.maxLevel">
-              <span>{{ item.buttonText }}</span>
-              <span class="price">{{ formatPrice(item.price) }}G</span>
+            <template v-if="(item.currentLevel ?? 0) < item.maxLevel">
+              <span>{{ item.display.actionText }}</span>
+              <span class="price">{{ formatPrice(getPrice(item)) }}G</span>
             </template>
             <template v-else>
               <span>MAXED OUT</span>
@@ -54,7 +57,7 @@
 
 <script setup>
 import { useGameStore } from '@/stores/state'
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 
 const store = useGameStore()
 
@@ -69,8 +72,6 @@ const categoryTitles = {
   mystic: '🔮 Mystic & Exploration',
 }
 
-const userGold = ref(1500)
-
 // Computed property to sort items by category
 const groupedUpgrades = computed(() => {
   const groups = { tools: [], town: [], mystic: [] }
@@ -83,15 +84,19 @@ const groupedUpgrades = computed(() => {
 })
 
 // Refactored to take the object directly instead of index
-const buyUpgrade = (item) => {
-  if (userGold.value >= item.price && item.currentLevel < item.maxLevel) {
-    userGold.value -= item.price
-    item.currentLevel++
-    item.price = Math.floor(item.price * 1.5)
-  }
-}
+// const buyUpgrade = (item) => {
+//   const gold = store.gold
+//   if (gold >= item.price && item.currentLevel < item.maxLevel) {
+//     gold -= item.price
+//     item.currentLevel++
+//     item.price = Math.floor(item.price * 1.5)
+//   }
+// }
+//
 
-const canAfford = (price) => userGold.value >= price
+const getPrice = (item) =>
+  Math.floor(item.cost.base * item.cost.multiplier ** (item.currentLevel ?? 0))
+const canAfford = (price) => store.gold >= price
 const formatPrice = (p) => (p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p)
 </script>
 
