@@ -14,16 +14,16 @@
             {{ item.rarity }}
           </span>
 
-          <div class="item-icon">{{ item.icon }}</div>
+          <div class="item-icon">{{ item.display.icon }}</div>
 
           <div class="item-info">
-            <h3 class="item-name">{{ item.name }}</h3>
+            <h3 class="item-name">{{ item.display.name }}</h3>
             <div class="item-stats">
               {{ item.statLabel }}: <span class="gold-text">{{ item.statValue }}</span>
             </div>
           </div>
 
-          <p class="item-desc">{{ item.description }}</p>
+          <p class="item-desc">{{ item.display.description }}</p>
 
           <div class="mini-progress">
             <div
@@ -53,7 +53,14 @@
 </template>
 
 <script setup>
+import { useGameStore } from '@/stores/state'
 import { ref, computed } from 'vue'
+
+const store = useGameStore()
+
+const upgrades = computed(() => {
+  return store.getUpgrades
+})
 
 // Section Display Titles mapping
 const categoryTitles = {
@@ -62,322 +69,14 @@ const categoryTitles = {
   mystic: '🔮 Mystic & Exploration',
 }
 
-const upgrades = ref([
-  // ── Production Upgrades (tools) ──
-  {
-    id: 'sharpAxes',
-    name: 'Sharp Axes',
-    category: 'tools',
-    icon: '🪓',
-    rarity: 'COMMON',
-    statLabel: 'Yield',
-    statValue: '+1 Wood',
-    description: 'Well-maintained axes yield more wood per worker swing.',
-    price: 150,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Sharpen',
-    effect: { type: 'gatheringBonus', params: { resource: 'wood' }, perLevel: 1 },
-  },
-  {
-    id: 'waterWheel',
-    name: 'Water Wheel',
-    category: 'tools',
-    icon: '💧',
-    rarity: 'COMMON',
-    statLabel: 'Save',
-    statValue: '-1 Grain',
-    description: 'Flowing water powers the mill more efficiently.',
-    price: 300,
-    currentLevel: 0,
-    maxLevel: 3,
-    buttonText: 'Install',
-    effect: { type: 'inputReduction', params: { slot: 'gristmill' }, perLevel: 1 },
-  },
-  {
-    id: 'ironPickaxes',
-    name: 'Iron Pickaxes',
-    category: 'tools',
-    icon: '⛏️',
-    rarity: 'COMMON',
-    statLabel: 'Yield',
-    statValue: '+1 Ore',
-    description: 'Stronger picks unearth more ore with each swing.',
-    price: 400,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Forge',
-    effect: { type: 'gatheringBonus', params: { resource: 'ore' }, perLevel: 1 },
-  },
-  {
-    id: 'hydraulicPress',
-    name: 'Hydraulic Press',
-    category: 'tools',
-    icon: '💨',
-    rarity: 'UNCOMMON',
-    statLabel: 'Craft',
-    statValue: '+10%',
-    description: 'Pressurized machinery boosts all crafting output.',
-    price: 1500,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Install',
-    effect: { type: 'craftingMultiplier', perLevel: 0.1 },
-  },
-  {
-    id: 'assemblyLine',
-    name: 'Assembly Line',
-    category: 'tools',
-    icon: '⚙️',
-    rarity: 'UNCOMMON',
-    statLabel: 'Gather',
-    statValue: '+10%',
-    description: 'Streamlined workflows increase all gathering output.',
-    price: 2500,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Build',
-    effect: { type: 'gatheringMultiplier', perLevel: 0.1 },
-  },
-  {
-    id: 'blastFurnace',
-    name: 'Blast Furnace',
-    category: 'tools',
-    icon: '🔥',
-    rarity: 'RARE',
-    statLabel: 'Save',
-    statValue: '-1 Ore',
-    description: 'Extreme heat makes smelting more efficient.',
-    price: 5000,
-    currentLevel: 0,
-    maxLevel: 3,
-    buttonText: 'Upgrade',
-    effect: { type: 'inputReduction', params: { slot: 'bloomery' }, perLevel: 1 },
-  },
-  {
-    id: 'precisionTools',
-    name: 'Precision Tools',
-    category: 'tools',
-    icon: '🔧',
-    rarity: 'RARE',
-    statLabel: 'Save',
-    statValue: '-1 Input',
-    description: 'Fine-crafted tools reduce waste in advanced crafting.',
-    price: 15000,
-    currentLevel: 0,
-    maxLevel: 3,
-    buttonText: 'Equip',
-    effect: { type: 'inputReduction', params: { slot: 'smithy' }, perLevel: 1 },
-  },
-
-  // ── Town & Infrastructure (town) ──
-  {
-    id: 'reinforcedCart',
-    name: 'Reinforced Cart',
-    category: 'town',
-    icon: '🛒',
-    rarity: 'COMMON',
-    statLabel: 'Cap',
-    statValue: '+3',
-    description: 'Sturdier carts carry more goods between towns.',
-    price: 200,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Build',
-    effect: { type: 'tradeCapacityBonus', perLevel: 3 },
-  },
-  {
-    id: 'merchantScales',
-    name: 'Merchant Scales',
-    category: 'town',
-    icon: '⚖️',
-    rarity: 'UNCOMMON',
-    statLabel: 'Price',
-    statValue: '+10%',
-    description: 'Fairer scales fetch better prices at market.',
-    price: 800,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Barter',
-    effect: { type: 'marketPriceMultiplier', perLevel: 0.1 },
-  },
-  {
-    id: 'expandedWarehouse',
-    name: 'Expanded Warehouse',
-    category: 'town',
-    icon: '🏗️',
-    rarity: 'COMMON',
-    statLabel: 'Cap',
-    statValue: '+50',
-    description: 'More space means less waste from overflowing storage.',
-    price: 500,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Expand',
-    effect: { type: 'storageBonus', perLevel: 50 },
-  },
-  {
-    id: 'cobblestoneRoads',
-    name: 'Cobblestone Roads',
-    category: 'town',
-    icon: '🛤️',
-    rarity: 'COMMON',
-    statLabel: 'Speed',
-    statValue: '+2/tick',
-    description: 'Paved roads speed up trade between settlements.',
-    price: 600,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Pave',
-    effect: { type: 'tradeSpeedBonus', perLevel: 2 },
-  },
-  {
-    id: 'marketSquare',
-    name: 'Market Square',
-    category: 'town',
-    icon: '🏪',
-    rarity: 'UNCOMMON',
-    statLabel: 'Sell',
-    statValue: '+3/worker',
-    description: 'A bustling market square moves more goods per cycle.',
-    price: 2000,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Build',
-    effect: { type: 'marketSellCapacity', perLevel: 3 },
-  },
-  {
-    id: 'townCharter',
-    name: 'Town Charter',
-    category: 'town',
-    icon: '📜',
-    rarity: 'RARE',
-    statLabel: 'Cost',
-    statValue: '-12%',
-    description: 'Official charters reduce the cost of expansion.',
-    price: 6000,
-    currentLevel: 0,
-    maxLevel: 3,
-    buttonText: 'Sign',
-    effect: { type: 'townCostDiscount', perLevel: 0.12 },
-  },
-  {
-    id: 'guildHall',
-    name: 'Guild Hall',
-    category: 'town',
-    icon: '🏛️',
-    rarity: 'RARE',
-    statLabel: 'Workers',
-    statValue: '+2',
-    description: 'A guild hall attracts skilled workers to your cause.',
-    price: 12000,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Found',
-    effect: { type: 'workerBonus', perLevel: 2 },
-  },
-
-  // ── Mystic & Exploration (mystic) ──
-  {
-    id: 'ancientScrolls',
-    name: 'Ancient Scrolls',
-    category: 'mystic',
-    icon: '📖',
-    rarity: 'COMMON',
-    statLabel: 'XP',
-    statValue: '+10%',
-    description: 'Forgotten knowledge speeds up all learning.',
-    price: 400,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Study',
-    effect: { type: 'xpMultiplier', perLevel: 0.1 },
-  },
-  {
-    id: 'luckyCharm',
-    name: 'Lucky Charm',
-    category: 'mystic',
-    icon: '🍀',
-    rarity: 'UNCOMMON',
-    statLabel: 'Proc',
-    statValue: '+4%',
-    description: 'A charm that sometimes doubles gathered resources.',
-    price: 1500,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Enchant',
-    effect: { type: 'doubleGatherChance', perLevel: 0.04 },
-  },
-  {
-    id: 'observantEye',
-    name: 'Observant Eye',
-    category: 'mystic',
-    icon: '👁️',
-    rarity: 'UNCOMMON',
-    statLabel: 'Trade',
-    statValue: '+10%',
-    description: 'Keen observation improves market timing.',
-    price: 3000,
-    currentLevel: 0,
-    maxLevel: 5,
-    buttonText: 'Focus',
-    effect: { type: 'commerceProgressBonus', perLevel: 0.1 },
-  },
-  {
-    id: 'apprenticeContract',
-    name: 'Apprentice Contract',
-    category: 'mystic',
-    icon: '📝',
-    rarity: 'RARE',
-    statLabel: 'XP Need',
-    statValue: '-8%',
-    description: 'Apprentices lighten the XP load for veterans.',
-    price: 8000,
-    currentLevel: 0,
-    maxLevel: 3,
-    buttonText: 'Train',
-    effect: { type: 'xpRequirementReduction', perLevel: 0.08 },
-  },
-  {
-    id: 'timeCrystal',
-    name: 'Time Crystal',
-    category: 'mystic',
-    icon: '⏳',
-    rarity: 'RARE',
-    statLabel: 'Proc',
-    statValue: '+5%',
-    description: 'Crystallized time yields bonus production cycles.',
-    price: 20000,
-    currentLevel: 0,
-    maxLevel: 3,
-    buttonText: 'Activate',
-    effect: { type: 'bonusProductionChance', perLevel: 0.05 },
-  },
-  {
-    id: 'singularity',
-    name: 'The Singularity',
-    category: 'mystic',
-    icon: '🌌',
-    rarity: 'LEGENDARY',
-    statLabel: 'All',
-    statValue: 'x3',
-    description: 'The final upgrade. Reality begins to collapse.',
-    price: 1000000,
-    currentLevel: 0,
-    maxLevel: 1,
-    buttonText: 'Transcend',
-    effect: { type: 'allOutputMultiplier', perLevel: 3 },
-  },
-])
-
 const userGold = ref(1500)
 
 // Computed property to sort items by category
 const groupedUpgrades = computed(() => {
   const groups = { tools: [], town: [], mystic: [] }
-  upgrades.value.forEach((item) => {
-    if (groups[item.category]) {
-      groups[item.category].push(item)
+  Object.entries(upgrades.value).forEach(([id, upgrade]) => {
+    if (groups[upgrade.category]) {
+      groups[upgrade.category].push({ id, ...upgrade })
     }
   })
   return groups
