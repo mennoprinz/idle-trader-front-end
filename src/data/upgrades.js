@@ -1,6 +1,6 @@
 import { GAME_CONFIG } from '@/config/game'
 
-export const UPGRADES_DB = {
+export const UPGRADES = {
   // ── Production Upgrades (tools) ──
   sharpAxes: {
     category: GAME_CONFIG.UPGRADES.CATEGORIES.TOOLS,
