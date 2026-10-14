@@ -4,7 +4,7 @@ import { tradeActions } from './actions/tradeRoute'
 import { workerActions, workerGetters } from './actions/worker'
 import { tick } from './tick'
 import { GAME_CONFIG } from '@/config/game'
-import { upgradeGetters } from './actions/upgrades'
+import { upgradeGetters, upgradeActions } from './actions/upgrades'
 
 export const useGameStore = defineStore('state', {
   state: () => ({
@@ -44,6 +44,7 @@ export const useGameStore = defineStore('state', {
         },
       },
     },
+    upgrades: {},
   }),
 
   getters: {
@@ -66,6 +67,7 @@ export const useGameStore = defineStore('state', {
     ...tradeActions,
     ...workerActions,
     ...townActions,
+    ...upgradeActions,
     tick,
   },
 })

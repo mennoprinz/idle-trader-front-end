@@ -84,14 +84,9 @@ const groupedUpgrades = computed(() => {
 })
 
 // Refactored to take the object directly instead of index
-// const buyUpgrade = (item) => {
-//   const gold = store.gold
-//   if (gold >= item.price && item.currentLevel < item.maxLevel) {
-//     gold -= item.price
-//     item.currentLevel++
-//     item.price = Math.floor(item.price * 1.5)
-//   }
-// }
+const buyUpgrade = (item) => {
+  store.buyUpgrade(item.id)
+}
 //
 
 const getPrice = (item) =>
