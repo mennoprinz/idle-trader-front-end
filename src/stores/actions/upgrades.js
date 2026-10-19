@@ -4,6 +4,9 @@ export const upgradeGetters = {
   getUpgrades: () => {
     return UPGRADES
   },
+  getUpgradeLevels() {
+    return this.upgrades
+  },
 }
 
 export const upgradeActions = {
@@ -12,12 +15,12 @@ export const upgradeActions = {
     if (!upgrade) return
 
     //DIT GEEFt een error. fix deze shit
-    const currentLevel = this.boughtUpgrades[upgradeId] ?? 0
+    const currentLevel = this.upgrades[upgradeId] ?? 0
     const price = Math.floor(upgrade.cost.base * upgrade.cost.multiplier ** currentLevel)
 
     if (currentLevel >= upgrade.maxLevel || this.gold < price) return
 
     this.gold -= price
-    this.boughtUpgrades[upgradeId] = currentLevel + 1
+    this.upgrades[upgradeId] = currentLevel + 1
   },
 }

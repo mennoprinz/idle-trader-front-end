@@ -39,7 +39,7 @@
               max: (item.currentLevel ?? 0) >= item.maxLevel,
               disabled: !canAfford(getPrice(item)),
             }"
-            :disabled="item.currentLevel ?? 0 >= item.maxLevel"
+            :disabled="(item.currentLevel ?? 0) >= item.maxLevel"
           >
             <template v-if="(item.currentLevel ?? 0) < item.maxLevel">
               <span>{{ item.display.actionText }}</span>
@@ -77,7 +77,11 @@ const groupedUpgrades = computed(() => {
   const groups = { tools: [], town: [], mystic: [] }
   Object.entries(upgrades.value).forEach(([id, upgrade]) => {
     if (groups[upgrade.category]) {
-      groups[upgrade.category].push({ id, ...upgrade })
+      groups[upgrade.category].push({
+        id,
+        ...upgrade,
+        currentLevel: store.upgrades[id] ?? 0,
+      })
     }
   })
   return groups
