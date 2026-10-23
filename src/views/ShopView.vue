@@ -19,11 +19,28 @@
           <div class="item-info">
             <h3 class="item-name">{{ item.display.name }}</h3>
             <div class="item-stats">
-              {{ item.statLabel }}: <span class="gold-text">{{ item.statValue }}</span>
+              Level: <span class="gold-text">{{ item.currentLevel }} / {{ item.maxLevel }}</span>
             </div>
           </div>
 
           <p class="item-desc">{{ item.display.description }}</p>
+
+          <div class="upgrade-bonuses">
+            <div class="bonus-row">
+              <span>Effect</span>
+              <span class="bonus-value">{{ formatEffectType(item.effect.type) }}</span>
+            </div>
+            <div class="bonus-row">
+              <span>Current bonus</span>
+              <span class="bonus-value">{{ formatBonus(item, item.currentLevel) }}</span>
+            </div>
+            <div class="bonus-row next-bonus">
+              <span>Next level adds</span>
+              <span class="bonus-value">
+                {{ item.currentLevel >= item.maxLevel ? 'MAXED' : formatBonus(item, 1) }}
+              </span>
+            </div>
+          </div>
 
           <div class="mini-progress">
             <div
@@ -97,6 +114,9 @@ const getPrice = (item) =>
   Math.floor(item.cost.base * item.cost.multiplier ** (item.currentLevel ?? 0))
 const canAfford = (price) => store.gold >= price
 const formatPrice = (p) => (p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p)
+
+const formatBonus = (item, level) => Number((item.effect.valuePerLevel * level).toFixed(2))
+const formatEffectType = (type) => type.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toUpperCase()
 </script>
 
 <style scoped>
@@ -191,6 +211,31 @@ const formatPrice = (p) => (p >= 1000 ? (p / 1000).toFixed(1) + 'k' : p)
   color: #94a3b8;
   margin: 5px 0 15px 0;
   line-height: 1.4;
+}
+
+.upgrade-bonuses {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  background: #0f111a;
+  border-radius: 4px;
+  font-size: 0.7rem;
+}
+
+.bonus-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #94a3b8;
+}
+
+.bonus-value {
+  color: #e2e8f0;
+  text-align: right;
+}
+
+.next-bonus .bonus-value {
+  color: #fbbf24;
 }
 
 .item-stats {
