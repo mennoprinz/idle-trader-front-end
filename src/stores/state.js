@@ -45,6 +45,7 @@ export const useGameStore = defineStore('state', {
       },
     },
     upgrades: {},
+    modifiers: {},
   }),
 
   getters: {

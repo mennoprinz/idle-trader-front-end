@@ -10,11 +10,25 @@ export const upgradeGetters = {
 }
 
 export const upgradeActions = {
+  calculateModifiers() {
+    const upgrades = this.upgrades
+    const modifiers = {}
+    for (const [upgradeId, level] of Object.entries(upgrades)) {
+      const upgrade = UPGRADES[upgradeId]
+      const { type, target, valuePerLevel } = upgrade.effect
+
+      modifiers[type] ??= {}
+      modifiers[type][target] ??= 0
+      modifiers[type][target] += valuePerLevel * level
+    }
+
+    this.modifiers = modifiers
+  },
+
   buyUpgrade(upgradeId) {
     const upgrade = UPGRADES[upgradeId]
     if (!upgrade) return
 
-    //DIT GEEFt een error. fix deze shit
     const currentLevel = this.upgrades[upgradeId] ?? 0
     const price = Math.floor(upgrade.cost.base * upgrade.cost.multiplier ** currentLevel)
 
@@ -22,5 +36,8 @@ export const upgradeActions = {
 
     this.gold -= price
     this.upgrades[upgradeId] = currentLevel + 1
+
+    //Update modifiers
+    this.calculateModifiers()
   },
 }
