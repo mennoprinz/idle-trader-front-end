@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useGameStore } from './stores/state'
 
 const store = useGameStore()
@@ -10,7 +10,17 @@ const getXpPercent = (skill) => {
   return Math.min((skill.xp / xpToLevel) * 100, 100)
 }
 
+const checkHealth = async () => {
+  const response = await fetch('/api/health')
+  const data = await response.json()
+  console.log(data.status)
+}
+
 onMounted(() => {
+  setInterval(() => {
+    checkHealth()
+  }, 10000)
+
   setInterval(() => {
     store.tick()
   }, 1000)
