@@ -140,7 +140,6 @@ function processTradeRoutes(state, town) {
       route.progress = 0
 
       // Return your worker to pool and remove route
-      state.unassignedWorkers += 1
       playerTownState.tradeRoutes.splice(i, 1)
     }
 

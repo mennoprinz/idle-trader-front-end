@@ -37,7 +37,6 @@ export const tradeActions = {
 
     // 4. Execution
     this.towns[fromTownId].inventory[resourceName].amount -= capacity
-    this.unassignedWorkers -= assignedWorkers // Logic for the worker cost
 
     origin.tradeRoutes.push({
       id: Date.now(),
