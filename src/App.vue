@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { useGameStore } from './stores/state'
 
 const store = useGameStore()
@@ -13,22 +13,27 @@ const getXpPercent = (skill) => {
 const checkHealth = async () => {
     const response = await fetch('/api/health')
     const data = await response.json()
-    console.log(data.status)
+    if (data.status !== 'ok') console.log('health check did not return OK')
 }
 
+let healthInterval
+let tickInterval
+
 onMounted(async () => {
-    setInterval(() => {
-        checkHealth()
-    }, 10000)
+    healthInterval = window.setInterval(checkHealth, 10000)
 
-    //TODO: lets make this in the future a nice loading screen
-    const loadGame = await store.loadGame()
+    const loaded = await store.loadGame()
 
-    if (loadGame) {
-        setInterval(() => {
+    if (loaded) {
+        tickInterval = window.setInterval(() => {
             store.tick()
         }, 1000)
     }
+})
+
+onUnmounted(() => {
+    window.clearInterval(healthInterval)
+    window.clearInterval(tickInterval)
 })
 </script>
 
