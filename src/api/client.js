@@ -15,9 +15,12 @@ export async function post(path, body) {
         body: JSON.stringify(body),
     })
 
+    //TODO: we can make a helper of this.
+    const data = await response.json()
+
     if (!response.ok) {
-        throw new Error(`Request failed: ${response.status}`)
+        throw new Error(data.error || `Request failed: ${response.status}`)
     }
 
-    return response.json()
+    return data
 }

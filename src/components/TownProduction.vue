@@ -6,19 +6,25 @@
                 >{{ key }} <span v-if="slot.input"> ({{ slot.input }}) </span>
             </span>
             <div class="ctrls">
-                <button @click="store.assignWorker(townId, key, -1)" :disabled="slot.workers <= 0">
+                <button
+                    @click="store.assignWorker(townId, key, -1)"
+                    :disabled="store.isAssigningWorker || slot.workers <= 0"
+                >
                     -
                 </button>
                 <span class="w-count">{{ slot.workers }}</span>
                 <button
                     @click="store.assignWorker(townId, key, 1)"
-                    :disabled="store.unassignedWorkers <= 0"
+                    :disabled="store.isAssigningWorker || store.unassignedWorkers <= 0"
                 >
                     +
                 </button>
             </div>
         </div>
     </div>
+    <p v-if="store.assignWorkerError" class="action-error" role="alert">
+        {{ store.assignWorkerError }}
+    </p>
 </template>
 
 <script setup>
@@ -55,5 +61,9 @@ const town = computed(() => store.getTown(props.townId))
     font-weight: 800;
     min-width: 15px;
     text-align: center;
+}
+.action-error {
+    color: #f87171;
+    margin-top: 8px;
 }
 </style>

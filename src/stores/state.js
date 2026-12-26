@@ -15,6 +15,9 @@ export const useGameStore = defineStore('state', {
         towns: {},
         upgrades: {},
         modifiers: {},
+        //Logic for front-end
+        isAssigningWorker: false,
+        assignWorkerError: null,
     }),
 
     getters: {

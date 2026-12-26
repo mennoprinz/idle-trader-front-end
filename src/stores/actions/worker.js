@@ -3,6 +3,9 @@ import { assign_worker_to_production_slot } from '@/api/game'
 // -- SETTERS --
 export const workerActions = {
     async assignWorker(townId, slotId, workerDelta) {
+        this.isAssigningWorker = true
+        this.assignWorkerError = null
+
         try {
             const gameState = await assign_worker_to_production_slot(townId, slotId, workerDelta)
             this.$patch({
@@ -15,8 +18,12 @@ export const workerActions = {
             })
         } catch (error) {
             console.log(error)
+            this.assignWorkerError = error.message
             return false
+        } finally {
+            this.isAssigningWorker = false
         }
+
         return true
     },
 
