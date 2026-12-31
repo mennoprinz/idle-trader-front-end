@@ -5,7 +5,7 @@ import { workerActions, workerGetters } from './actions/worker'
 import { tick } from './tick'
 import { GAME_CONFIG } from '@/config/game'
 import { upgradeGetters, upgradeActions } from './actions/upgrades'
-import { getGameState } from '@/api/game'
+import { advance_game, getGameState } from '@/api/game'
 
 export const useGameStore = defineStore('state', {
     state: () => ({
@@ -38,6 +38,27 @@ export const useGameStore = defineStore('state', {
                     upgrades: gameState.upgrades,
                     modifiers: gameState.modifiers,
                 })
+            } catch (error) {
+                console.log(error)
+                console.log('GameState failed to load...')
+                return false
+            }
+
+            return true
+        },
+        async advanceGame() {
+            try {
+                const gameState = await advance_game()
+                // TODO: create helper for updating gameState
+                this.$patch({
+                    gold: gameState.gold,
+                    totalWorkers: gameState.totalWorkers,
+                    skills: gameState.skills,
+                    towns: gameState.towns,
+                    upgrades: gameState.upgrades,
+                    modifiers: gameState.modifiers,
+                })
+                console.log('Updating gameState...')
             } catch (error) {
                 console.log(error)
                 console.log('GameState failed to load...')

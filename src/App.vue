@@ -26,8 +26,8 @@ onMounted(async () => {
 
     if (loaded) {
         tickInterval = window.setInterval(() => {
-            store.tick()
-        }, 1000)
+            store.advanceGame()
+        }, 10000)
     }
 })
 
